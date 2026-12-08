@@ -4,3 +4,4 @@
 
 - [`hw1_dataclass/`](./hw1_dataclass/) — Клас із `@dataclass`, що моделює «Пакет з пакетами» (`BagOfBags`).
 - [`hw2_encapsulation/`](./hw2_encapsulation/) — Інкапсуляція та пакетна структура: клас `BankAccount` у пакеті `finance`.
+- [`hw3_protocol/`](./hw3_protocol/) — Протокол `TemperatureSensor` (`typing.Protocol`, `@runtime_checkable`) і набір датчиків температури в пакеті `sensors`.
