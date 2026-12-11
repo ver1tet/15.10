@@ -212,3 +212,14 @@ class ContactsFeedbackView(BaseCompanyView):
     template_name = "company/contacts_feedback.html"
     active_page = "contacts"
     active_subpage = "feedback"
+
+
+class CustomNotFoundView(BaseCompanyView):
+    """Відображає кастомну сторінку 404 для неіснуючих розділів."""
+
+    template_name = "404.html"
+    active_page = "not-found"
+
+    def get(self, request, *args: Any, **kwargs: Any):
+        context = self.get_context_data(requested_path=request.path, **kwargs)
+        return self.render_to_response(context, status=404)

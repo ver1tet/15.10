@@ -169,6 +169,7 @@ OFFICES = [
         "phone": "+38 (048) 700-12-34",
         "email": "odesa@novasphere.ua",
         "hours": "Пн–Пт: 09:00 – 18:00",
+        "image": "images/office-odesa.svg",
     },
     {
         "city": "Київ",
@@ -176,6 +177,7 @@ OFFICES = [
         "phone": "+38 (044) 500-56-78",
         "email": "kyiv@novasphere.ua",
         "hours": "Пн–Пт: 09:00 – 18:00",
+        "image": "images/office-kyiv.svg",
     },
 ]
 

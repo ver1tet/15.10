@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" fill="none">
+  <rect width="360" height="180" rx="20" fill="#e0edff"/>
+  <circle cx="180" cy="90" r="64" fill="#2563eb" fill-opacity="0.14"/>
+  <text x="180" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="68" font-weight="800" fill="#134074">404</text>
+</svg>

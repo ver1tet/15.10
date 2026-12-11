@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Офіси — {{ company_name }}{% endblock %}
 
@@ -17,13 +18,14 @@
 <div class="row g-4">
     {% for office in offices %}
     <div class="col-md-6">
-        <div class="card border-0 shadow-sm h-100">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+            <img src="{% static office.image %}" alt="{{ office.city }}" class="office-banner">
             <div class="card-body p-4">
                 <h2 class="h5 fw-bold text-primary mb-3">{{ office.city }}</h2>
                 <ul class="list-unstyled mb-0 d-flex flex-column gap-2 text-secondary">
                     <li><strong>Адреса:</strong> {{ office.address }}</li>
                     <li><strong>Телефон:</strong> {{ office.phone }}</li>
-                    <li><strong>Email:</strong> {{ office.email }}</li>
+                    <li><strong>Email:</strong> <a href="mailto:{{ office.email }}">{{ office.email }}</a></li>
                     <li><strong>Графік:</strong> {{ office.hours }}</li>
                 </ul>
             </div>

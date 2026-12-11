@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -5,51 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ company_name }}{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f4f6fb;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        main {
-            flex: 1;
-        }
-        .navbar-brand {
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-        .hero-section {
-            background: linear-gradient(135deg, #0d3b66 0%, #1d6fa5 100%);
-            color: #ffffff;
-            border-radius: 1rem;
-        }
-        .avatar-circle {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #0d6efd, #1d6fa5);
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 1.15rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .card-hover {
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .card-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0.5rem 1.25rem rgba(13, 59, 102, 0.12) !important;
-        }
-    </style>
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark ns-navbar shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}">{{ company_name }}</a>
+            <a class="navbar-brand ns-brand" href="{% url 'home' %}">
+                <img src="{% static 'images/logo.svg' %}" alt="{{ company_name }} logo">
+                <span>{{ company_name }}</span>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -61,6 +26,15 @@
                             <li><a class="dropdown-item" href="{% url 'home' %}">Огляд</a></li>
                             <li><a class="dropdown-item" href="{% url 'home-highlights' %}">Досягнення</a></li>
                             <li><a class="dropdown-item" href="{% url 'home-roadmap' %}">План розвитку</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if active_page == 'projects' %}active fw-semibold{% endif %}" href="{% url 'projects' %}" role="button" data-bs-toggle="dropdown">Проєкти</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'projects' %}">Усі кейси</a></li>
+                            <li><a class="dropdown-item" href="{% url 'projects-cloud' %}">Cloud &amp; DevOps</a></li>
+                            <li><a class="dropdown-item" href="{% url 'projects-fintech' %}">FinTech</a></li>
+                            <li><a class="dropdown-item" href="{% url 'projects-ai' %}">AI &amp; Analytics</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown">
@@ -108,10 +82,41 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-white border-top py-3 mt-auto">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center text-muted small">
-            <span>&copy; 2026 {{ company_name }}. Усі права захищено.</span>
-            <span>Django CBV App: company</span>
+    <footer class="ns-footer py-4 mt-auto">
+        <div class="container">
+            <div class="row g-4 align-items-start">
+                <div class="col-md-5">
+                    <div class="ns-brand text-white mb-2">
+                        <img src="{% static 'images/logo.svg' %}" alt="{{ company_name }}">
+                        <span>{{ company_name }}</span>
+                    </div>
+                    <p class="small mb-0 opacity-75">
+                        Українська інженерна ІТ-компанія: Python, Django, хмарна інфраструктура та високодоступні API.
+                    </p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="fw-semibold text-white mb-2 small text-uppercase">Розділи</div>
+                    <ul class="list-unstyled small d-flex flex-column gap-1 mb-0">
+                        <li><a href="{% url 'projects' %}">Проєкти та кейси</a></li>
+                        <li><a href="{% url 'news' %}">Новини компанії</a></li>
+                        <li><a href="{% url 'management' %}">Керівництво</a></li>
+                        <li><a href="{% url 'about-careers' %}">Кар'єра та вакансії</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="fw-semibold text-white mb-2 small text-uppercase">Зв'язок</div>
+                    <ul class="list-unstyled small d-flex flex-column gap-1 mb-0">
+                        <li><a href="{% url 'contacts-offices' %}">Офіси: Одеса, Київ</a></li>
+                        <li><a href="{% url 'contacts-support' %}">Підтримка 24/7: support@novasphere.ua</a></li>
+                        <li><a href="{% url 'contacts-feedback' %}">Форма зворотного зв'язку</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-light border-opacity-25 my-3">
+            <div class="d-flex flex-wrap justify-content-between small opacity-75">
+                <span>&copy; 2026 {{ company_name }}. Усі права захищено.</span>
+                <span>Django Apps: <code>company</code> &amp; <code>portfolio</code></span>
+            </div>
         </div>
     </footer>
 

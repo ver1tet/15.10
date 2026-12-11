@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}404 — Сторінку не знайдено — {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm not-found-card p-4 p-md-5 text-center">
+    <div class="mb-4">
+        <img src="{% static 'images/404-illustration.svg' %}" alt="404 Not Found" class="img-fluid" style="max-width: 300px;">
+    </div>
+    <h1 class="fw-bold mb-2">Сторінку не знайдено</h1>
+    <p class="text-muted mb-4">
+        Розділ <code>{{ requested_path }}</code> не існує на сайті {{ company_name }}.
+        Ви можете повернутися на головну або перейти до одного з основних розділів нижче.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{% url 'home' %}" class="btn btn-primary btn-lg">На головну</a>
+        <a href="{% url 'projects' %}" class="btn btn-outline-primary btn-lg">Проєкти</a>
+        <a href="{% url 'news' %}" class="btn btn-outline-secondary btn-lg">Новини</a>
+        <a href="{% url 'contacts' %}" class="btn btn-outline-secondary btn-lg">Контакти</a>
+    </div>
+</div>
+{% endblock %}

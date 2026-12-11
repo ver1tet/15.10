@@ -1,32 +1,32 @@
 # Вебдодаток «Моя Компанія» (`NovaSphere Tech`) на Django
 
-Багатороздільний вебсайт компанії на Django з окремим додатком `company`, контролерами на класах (**Class-Based Views**, `TemplateView`), підрозділами для кожного з 5 розділів та catch-all обробкою неіснуючих підшляхів.
+Багатороздільний вебсайт компанії на Django із двома окремими додатками (`company` та `portfolio`), контролерами на класах (**Class-Based Views**), власним UI/UX (`static/css/style.css` + SVG-ілюстрації), переадресаціями та кастомною сторінкою **404**.
 
-## Реалізовані розділи та підрозділи
+## Реалізовані розділи та підрозділи (6 розділів, 16 підрозділів)
 
-| Розділ | Базова адреса | Підрозділи | Catch-all |
-|---|---|---|---|
-| Головна | `/` | `/highlights/`, `/roadmap/` | — |
-| Новини | `/news/` | `/news/releases/`, `/news/events/`, `/news/press/` | `/news/<path:_>/` |
-| Керівництво | `/management/` | `/management/board/`, `/management/departments/` | `/management/<path:_>/` |
-| Про компанію | `/about/` | `/about/history/`, `/about/mission/`, `/about/careers/` | `/about/<path:_>/` |
-| Контакти | `/contacts/`, `/contact/` | `/contacts/offices/`, `/contacts/support/`, `/contacts/feedback/` | `/contacts/<path:_>/`, `/contact/<path:_>/` |
+| Додаток | Розділ | Базова адреса | Підрозділи | Catch-all |
+|---|---|---|---|---|
+| `company` | Головна | `/` | `/highlights/`, `/roadmap/` | — |
+| `portfolio` | Проєкти | `/projects/` | `/projects/cloud/`, `/projects/fintech/`, `/projects/ai/` | `/projects/<path:_>/` |
+| `company` | Новини | `/news/` | `/news/releases/`, `/news/events/`, `/news/press/` | `/news/<path:_>/` |
+| `company` | Керівництво | `/management/` | `/management/board/`, `/management/departments/` | `/management/<path:_>/` |
+| `company` | Про компанію | `/about/` | `/about/history/`, `/about/mission/`, `/about/careers/` | `/about/<path:_>/` |
+| `company` | Контакти | `/contacts/`, `/contact/` | `/contacts/offices/`, `/contacts/support/`, `/contacts/feedback/` | `/contacts/<path:_>/`, `/contact/<path:_>/` |
 
-## Архітектура
+### Переадресації та сторінка 404
+- `/team/` → переадресація (`302 RedirectView`) на `/management/`
+- `/blog/` → переадресація (`302 RedirectView`) на `/news/`
+- Будь-який неіснуючий розділ (наприклад, `/nonexistent-section/`) → кастомна сторінка **404** (`templates/404.html`, HTTP `404 Not Found`) із кнопками навігації.
 
-- **`company/`** — окремий Django-додаток:
-  - `views.py` — базовий CBV `BaseCompanyView(TemplateView)` та 18 контролерів на класах для розділів і підрозділів;
-  - `urls.py` — маршрути розділів, підрозділів і catch-all;
-  - `data.py` — структуровані дані компанії;
-  - `tests.py` — автотести всіх маршрутів (основних, підрозділів і catch-all).
-- **`company_site/`** — конфігурація проєкту (`settings.py`, `urls.py` з `include("company.urls")`).
-- **`templates/`** — `base.html` (випадаючі меню для кожного розділу), 5 основних шаблонів і 10 шаблонів підрозділів у `templates/company/`.
+## Статичні файли (UI / UX)
+- `static/css/style.css` — власна палітра, градієнтний navbar, картки з hover-ефектами, tech-pills, футер із швидкими посиланнями.
+- `static/images/` — логотип `logo.svg`, ілюстрація `hero-illustration.svg`, банери офісів `office-odesa.svg` / `office-kyiv.svg`, ілюстрація `404-illustration.svg`.
 
 ## Запуск і тести
 
 ```bash
 python -m pip install -r requirements.txt
-python manage.py test company
+python manage.py test company portfolio
 python manage.py runserver
 ```
 
@@ -34,11 +34,11 @@ python manage.py runserver
 
 ## Скріншоти
 
-### Головна сторінка (`/`)
-![Головна сторінка NovaSphere Tech](./screenshots/01_home.png)
+### Оновлена головна сторінка з UI/UX
+![Оновлена головна сторінка](./screenshots/04_ui_ux_home.png)
 
-### Catch-all сторінка новин (`/news/yellowsubmarine/`)
-![Новини за catch-all маршрутом](./screenshots/02_news_catchall.png)
+### Новий додаток `portfolio` — Проєкти та кейси (`/projects/`)
+![Проєкти та кейси](./screenshots/05_portfolio_projects.png)
 
-### Підрозділ «Керівники відділів» (`/management/departments/`)
-![Підрозділ Керівники відділів](./screenshots/03_subsection_departments.png)
+### Кастомна сторінка 404 (`/nonexistent-section/`)
+![Кастомна сторінка 404](./screenshots/06_custom_404.png)

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" fill="none">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="600" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="220" fill="url(#sky2)"/>
+  <rect x="90" y="60" width="105" height="140" rx="6" fill="#0f172a"/>
+  <rect x="220" y="36" width="130" height="164" rx="8" fill="#1e293b"/>
+  <rect x="375" y="80" width="110" height="120" rx="6" fill="#0f172a"/>
+  <g fill="#93c5fd" fill-opacity="0.85">
+    <rect x="110" y="80" width="22" height="16" rx="2"/><rect x="150" y="80" width="22" height="16" rx="2"/>
+    <rect x="110" y="112" width="22" height="16" rx="2"/><rect x="150" y="112" width="22" height="16" rx="2"/>
+    <rect x="244" y="58" width="28" height="18" rx="2"/><rect x="296" y="58" width="28" height="18" rx="2"/>
+    <rect x="244" y="92" width="28" height="18" rx="2"/><rect x="296" y="92" width="28" height="18" rx="2"/>
+    <rect x="244" y="126" width="28" height="18" rx="2"/><rect x="296" y="126" width="28" height="18" rx="2"/>
+    <rect x="396" y="102" width="22" height="16" rx="2"/><rect x="438" y="102" width="22" height="16" rx="2"/>
+  </g>
+</svg>

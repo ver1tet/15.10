@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Головна — {{ company_name }}{% endblock %}
 
@@ -11,45 +12,48 @@
 {% endblock %}
 
 {% block content %}
-<section class="hero-section p-5 mb-5 shadow-sm">
-    <div class="row align-items-center">
-        <div class="col-lg-8">
+<section class="hero-section p-4 p-lg-5 mb-5 shadow">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
             <span class="badge bg-light text-primary mb-3 px-3 py-2">Інженерна ІТ-компанія України</span>
             <h1 class="display-5 fw-bold mb-3">Створюємо надійні вебплатформи та хмарні сервіси</h1>
             <p class="lead opacity-90 mb-4">
-                {{ company_name }} допомагає бізнесу проєктувати сучасні цифрові продукти на Python, Django та хмарній інфраструктурі.
+                {{ company_name }} проєктує масштабовані цифрові продукти на Python, Django та хмарній інфраструктурі для клієнтів в Україні й ЄС.
             </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'about' %}" class="btn btn-light btn-lg fw-semibold">Дізнатися про нас</a>
-                <a href="{% url 'contacts' %}" class="btn btn-outline-light btn-lg">Зв'язатися з нами</a>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a href="{% url 'projects' %}" class="btn btn-light btn-lg fw-semibold">Наші проєкти</a>
+                <a href="{% url 'about' %}" class="btn btn-outline-light btn-lg">Про компанію</a>
+                <a href="{% url 'contacts-feedback' %}" class="btn btn-outline-light btn-lg">Зв'язатися</a>
+            </div>
+            <div class="row g-2 text-center">
+                <div class="col-6 col-sm-3"><div class="metric-box"><div class="fs-4 fw-bold">8+</div><div class="small opacity-75">років</div></div></div>
+                <div class="col-6 col-sm-3"><div class="metric-box"><div class="fs-4 fw-bold">120+</div><div class="small opacity-75">проєктів</div></div></div>
+                <div class="col-6 col-sm-3"><div class="metric-box"><div class="fs-4 fw-bold">65</div><div class="small opacity-75">інженерів</div></div></div>
+                <div class="col-6 col-sm-3"><div class="metric-box"><div class="fs-4 fw-bold">99.9%</div><div class="small opacity-75">SLA</div></div></div>
             </div>
         </div>
-        <div class="col-lg-4 mt-4 mt-lg-0">
-            <div class="bg-white bg-opacity-10 rounded-4 p-4">
-                <div class="row text-center g-3">
-                    <div class="col-6">
-                        <div class="fs-2 fw-bold">8+</div>
-                        <div class="small opacity-75">років на ринку</div>
-                    </div>
-                    <div class="col-6">
-                        <div class="fs-2 fw-bold">120+</div>
-                        <div class="small opacity-75">проєктів</div>
-                    </div>
-                    <div class="col-6">
-                        <div class="fs-2 fw-bold">65</div>
-                        <div class="small opacity-75">інженерів</div>
-                    </div>
-                    <div class="col-6">
-                        <div class="fs-2 fw-bold">99.9%</div>
-                        <div class="small opacity-75">SLA систем</div>
-                    </div>
-                </div>
-            </div>
+        <div class="col-lg-5 text-center">
+            <img src="{% static 'images/hero-illustration.svg' %}" alt="NovaCloud platform illustration" class="hero-illustration">
         </div>
     </div>
 </section>
 
-<h2 class="h4 fw-bold mb-3">Останні новини компанії</h2>
+<section class="mb-5">
+    <h2 class="h4 fw-bold mb-3">Наш технологічний стек</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <span class="tech-pill">Python 3.12</span>
+        <span class="tech-pill">Django &amp; DRF</span>
+        <span class="tech-pill">PostgreSQL</span>
+        <span class="tech-pill">Docker &amp; Kubernetes</span>
+        <span class="tech-pill">Redis &amp; Celery</span>
+        <span class="tech-pill">CI/CD &amp; Pytest</span>
+    </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Останні новини компанії</h2>
+    <a href="{% url 'news' %}" class="btn btn-sm btn-outline-primary">Усі новини &rarr;</a>
+</div>
 <div class="row g-4">
     {% for item in latest_news %}
     <div class="col-md-6">
@@ -65,8 +69,5 @@
         </div>
     </div>
     {% endfor %}
-</div>
-<div class="mt-4">
-    <a href="{% url 'news' %}" class="btn btn-outline-primary">Усі новини компанії &rarr;</a>
 </div>
 {% endblock %}
