@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Про компанію — {{ company_name }}{% endblock %}
+{% block title %}Про компанію — {{ block.super }}{% endblock %}
+
+{% block page_intro %}
+{{ block.super }}
+<div class="small text-primary mb-3">
+    Профіль компанії · Стек: <strong>{{ company_profile.tech_stack|join:", " }}</strong>
+</div>
+{% endblock %}
 
 {% block subnav %}
 <ul class="nav nav-pills mb-4 gap-2">
@@ -21,13 +28,12 @@
     <div class="card-body p-4">
         <h2 class="h5 fw-bold mb-3">Хто ми</h2>
         <p class="text-secondary">
-            {{ company_name }} заснована у 2018 році в Одесі як незалежна інженерна команда. Сьогодні ми
-            розробляємо корпоративні вебпортали, REST API, мікросервісні платформи та системи аналітики
+            {{ company_name }} заснована у {{ company_profile.founded }} році в м. {{ company_profile.hq.city }} як незалежна інженерна команда.
+            Сьогодні ми розробляємо корпоративні вебпортали, REST API, мікросервісні платформи та системи аналітики
             для клієнтів в Україні та ЄС.
         </p>
         <p class="text-secondary mb-0">
-            Наш основний стек — Python, Django, Django REST Framework, PostgreSQL, Docker і сучасні
-            інструменти автоматизації тестування.
+            Наш основний стек ({{ company_profile.tech_stack|length }} ключових напрямів): {{ company_profile.tech_stack|join:", " }}.
         </p>
     </div>
 </div>

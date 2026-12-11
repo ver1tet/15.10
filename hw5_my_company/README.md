@@ -1,6 +1,6 @@
 # Вебдодаток «Моя Компанія» (`NovaSphere Tech`) на Django
 
-Багатороздільний вебсайт компанії на Django із двома окремими додатками (`company` та `portfolio`), контролерами на класах (**Class-Based Views**), власним UI/UX (`static/css/style.css` + SVG-ілюстрації), переадресаціями та кастомною сторінкою **404**.
+Багатороздільний вебсайт компанії на Django із двома окремими додатками (`company` та `portfolio`), контролерами на класах (**Class-Based Views**), складними контекстними словниками з користувацькими класами, кастомними фільтрами шаблонів, наслідуванням блоків через `{{ block.super }}`, власним UI/UX, переадресаціями та кастомною сторінкою **404**.
 
 ## Реалізовані розділи та підрозділи (6 розділів, 16 підрозділів)
 
@@ -13,14 +13,23 @@
 | `company` | Про компанію | `/about/` | `/about/history/`, `/about/mission/`, `/about/careers/` | `/about/<path:_>/` |
 | `company` | Контакти | `/contacts/`, `/contact/` | `/contacts/offices/`, `/contacts/support/`, `/contacts/feedback/` | `/contacts/<path:_>/`, `/contact/<path:_>/` |
 
+## Шаблони, дані та фільтри
+
+- **Користувацькі класи та складні словники:**
+  - `Employee` і `NewsArticle` (`company/data.py`), `ProjectCase` (`portfolio/data.py`);
+  - передаються у шаблони всередині вкладених словників `company_profile`, `home_bundle`, `news_bundle`, `team_directory`, `portfolio_bundle`.
+- **Конструкції шаблонів:** `{% with %}`, `{% if / else / endif %}`, `{% for %}` (`forloop.counter`).
+- **Стандартні фільтри:** `length`, `upper`, `truncatewords`, `join`, `default`.
+- **Кастомні фільтри** (`company/templatetags/company_filters.py`):
+  - `format_experience` — правильне відмінювання років досвіду (`14 років досвіду`, `1 рік досвіду`, `3 роки досвіду`);
+  - `format_budget` — форматування бюджету (`$145 000`);
+  - `reading_time` — орієнтовний час читання (`~4 хв читання`).
+- **Наслідування даних із `base.html`:** блоки `{% block title %}`, `{% block announcement_bar %}` та `{% block page_intro %}` у `base.html` розширюються дочірніми розділами (`home.html`, `news.html`, `management.html`, `about.html`, `portfolio/projects.html`) за допомогою `{{ block.super }}`.
+
 ### Переадресації та сторінка 404
 - `/team/` → переадресація (`302 RedirectView`) на `/management/`
 - `/blog/` → переадресація (`302 RedirectView`) на `/news/`
-- Будь-який неіснуючий розділ (наприклад, `/nonexistent-section/`) → кастомна сторінка **404** (`templates/404.html`, HTTP `404 Not Found`) із кнопками навігації.
-
-## Статичні файли (UI / UX)
-- `static/css/style.css` — власна палітра, градієнтний navbar, картки з hover-ефектами, tech-pills, футер із швидкими посиланнями.
-- `static/images/` — логотип `logo.svg`, ілюстрація `hero-illustration.svg`, банери офісів `office-odesa.svg` / `office-kyiv.svg`, ілюстрація `404-illustration.svg`.
+- Будь-який неіснуючий розділ (наприклад, `/nonexistent-section/`) → кастомна сторінка **404** (`templates/404.html`, HTTP `404 Not Found`).
 
 ## Запуск і тести
 

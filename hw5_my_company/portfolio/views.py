@@ -16,12 +16,18 @@ class ProjectListView(BaseCompanyView):
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         if self.category_filter:
-            items = [p for p in PROJECTS if p["category"] == self.category_filter]
+            items = [p for p in PROJECTS if p.category == self.category_filter]
         else:
             items = PROJECTS
-        context["projects"] = items
-        context["section_title"] = self.section_title
-        context["section_subtitle"] = self.section_subtitle
+        context["portfolio_bundle"] = {
+            "meta": {
+                "title": self.section_title,
+                "subtitle": self.section_subtitle,
+                "total_budget_usd": sum(p.budget_usd for p in items),
+                "flagship_count": sum(1 for p in items if p.is_flagship),
+            },
+            "projects": items,
+        }
         return context
 
 

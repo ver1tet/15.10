@@ -14,6 +14,7 @@ class BaseCompanyView(TemplateView):
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context["company_name"] = data.COMPANY_NAME
+        context["company_profile"] = data.COMPANY_PROFILE
         context["active_page"] = self.active_page
         context["active_subpage"] = self.active_subpage
         return context
@@ -29,7 +30,11 @@ class HomeView(BaseCompanyView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
-        context["latest_news"] = data.NEWS_ITEMS[:2]
+        context["home_bundle"] = {
+            "latest_news": data.NEWS_ITEMS[:2],
+            "featured_leaders": data.MANAGEMENT_TEAM[:2],
+            "metrics": data.COMPANY_PROFILE["stats"],
+        }
         return context
 
 
@@ -69,12 +74,18 @@ class NewsListView(BaseCompanyView):
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         if self.news_filter:
-            items = [n for n in data.NEWS_ITEMS if n["section"] == self.news_filter]
+            articles = [n for n in data.NEWS_ITEMS if n.section == self.news_filter]
         else:
-            items = data.NEWS_ITEMS
-        context["news_items"] = items
-        context["section_title"] = self.section_title
-        context["section_subtitle"] = self.section_subtitle
+            articles = data.NEWS_ITEMS
+        context["news_bundle"] = {
+            "meta": {
+                "title": self.section_title,
+                "subtitle": self.section_subtitle,
+                "filter_key": self.news_filter or "all",
+                "featured_count": sum(1 for a in articles if a.is_featured),
+            },
+            "articles": articles,
+        }
         return context
 
 
@@ -109,7 +120,15 @@ class ManagementView(BaseCompanyView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
-        context["team"] = data.MANAGEMENT_TEAM
+        total_exp = sum(member.experience_years for member in data.MANAGEMENT_TEAM)
+        context["team_directory"] = {
+            "summary": {
+                "total_experience_years": total_exp,
+                "avg_experience_years": round(total_exp / len(data.MANAGEMENT_TEAM), 1),
+                "departments_count": len(data.DEPARTMENT_HEADS),
+            },
+            "executives": data.MANAGEMENT_TEAM,
+        }
         return context
 
 

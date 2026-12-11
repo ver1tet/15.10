@@ -1,4 +1,69 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class NewsArticle:
+    """Користувацький клас новини компанії."""
+
+    date: str
+    category: str
+    section: str
+    title: str
+    summary: str
+    read_minutes: int
+    is_featured: bool = False
+
+
+@dataclass
+class Employee:
+    """Користувацький клас співробітника / керівника компанії."""
+
+    initials: str
+    name: str
+    role: str
+    group: str
+    experience_years: int
+    bio: str
+    projects_led: int = 0
+
+    def seniority_badge(self) -> str:
+        if self.experience_years >= 12:
+            return "Executive Veteran"
+        if self.experience_years >= 8:
+            return "Senior Leader"
+        return "Lead Specialist"
+
+
 COMPANY_NAME = "NovaSphere Tech"
+
+COMPANY_PROFILE = {
+    "name": COMPANY_NAME,
+    "founded": 2018,
+    "hq": {
+        "city": "Одеса",
+        "country": "Україна",
+        "timezone": "EET (UTC+2)",
+    },
+    "stats": {
+        "years": 8,
+        "projects": 120,
+        "engineers": 65,
+        "sla": 99.9,
+    },
+    "announcement": {
+        "active": True,
+        "badge": "NovaCloud 3.0",
+        "text": "Відкрито набір на зимову Python/Django інтернатуру 2026 в Одесі та онлайн!",
+    },
+    "tech_stack": [
+        "Python 3.12",
+        "Django & DRF",
+        "PostgreSQL",
+        "Docker & Kubernetes",
+        "Redis & Celery",
+        "CI/CD & Pytest",
+    ],
+}
 
 HIGHLIGHTS = [
     {
@@ -39,78 +104,94 @@ ROADMAP = [
     },
 ]
 
-NEWS_ITEMS = [
-    {
-        "date": "08 грудня 2026",
-        "category": "Реліз",
-        "section": "releases",
-        "title": "Запуск хмарної платформи NovaCloud 3.0",
-        "summary": (
+NEWS_ITEMS: list[NewsArticle] = [
+    NewsArticle(
+        date="08 грудня 2026",
+        category="Реліз",
+        section="releases",
+        title="Запуск хмарної платформи NovaCloud 3.0",
+        summary=(
             "Ми представили третє покоління нашої платформи моніторингу з підтримкою "
             "автоматичного масштабування та зниженою затримкою обробки даних на 40%."
         ),
-    },
-    {
-        "date": "24 листопада 2026",
-        "category": "Подія",
-        "section": "events",
-        "title": "NovaSphere Tech відкрила R&D-хаб в Одесі",
-        "summary": (
+        read_minutes=4,
+        is_featured=True,
+    ),
+    NewsArticle(
+        date="24 листопада 2026",
+        category="Подія",
+        section="events",
+        title="NovaSphere Tech відкрила R&D-хаб в Одесі",
+        summary=(
             "Новий інженерний офіс об'єднав команди Python/Django, DevOps та "
             "прикладної аналітики даних для роботи над європейськими проєктами."
         ),
-    },
-    {
-        "date": "11 жовтня 2026",
-        "category": "Подія",
-        "section": "events",
-        "title": "Стартувала осіння інтернатура для Python-розробників",
-        "summary": (
+        read_minutes=3,
+        is_featured=True,
+    ),
+    NewsArticle(
+        date="11 жовтня 2026",
+        category="Подія",
+        section="events",
+        title="Стартувала осіння інтернатура для Python-розробників",
+        summary=(
             "Понад 35 студентів пройшли відбір та долучилися до менторської програми "
             "під керівництвом наших архітекторів."
         ),
-    },
-    {
-        "date": "02 жовтня 2026",
-        "category": "Прес-реліз",
-        "section": "press",
-        "title": "Офіційне партнерство з європейським фінтех-консорціумом",
-        "summary": (
+        read_minutes=2,
+        is_featured=False,
+    ),
+    NewsArticle(
+        date="02 жовтня 2026",
+        category="Прес-реліз",
+        section="press",
+        title="Офіційне партнерство з європейським фінтех-консорціумом",
+        summary=(
             "NovaSphere Tech стала технологічним партнером із побудови захищених "
             "платіжних шлюзів на базі Django REST Framework."
         ),
-    },
+        read_minutes=5,
+        is_featured=False,
+    ),
 ]
 
-MANAGEMENT_TEAM = [
-    {
-        "initials": "ОК",
-        "name": "Олександр Коваленко",
-        "role": "Генеральний директор (CEO)",
-        "group": "board",
-        "bio": "14 років в ІТ-індустрії. Відповідає за стратегію розвитку компанії та міжнародні партнерства.",
-    },
-    {
-        "initials": "ІМ",
-        "name": "Ірина Мельник",
-        "role": "Технічна директорка (CTO)",
-        "group": "board",
-        "bio": "Архітекторка високонавантажених вебсистем на Python, Django та Kubernetes.",
-    },
-    {
-        "initials": "ДС",
-        "name": "Дмитро Савченко",
-        "role": "Операційний директор (COO)",
-        "group": "board",
-        "bio": "Керує операційними процесами, доставкою проєктів і розвитком інженерних команд.",
-    },
-    {
-        "initials": "АБ",
-        "name": "Анна Бондар",
-        "role": "Директорка з розвитку продуктів (CPO)",
-        "group": "board",
-        "bio": "Формує продуктову стратегію та відповідає за користувацький досвід усіх рішень NovaSphere.",
-    },
+MANAGEMENT_TEAM: list[Employee] = [
+    Employee(
+        initials="ОК",
+        name="Олександр Коваленко",
+        role="Генеральний директор (CEO)",
+        group="board",
+        experience_years=14,
+        bio="Відповідає за стратегію розвитку компанії та міжнародні партнерства.",
+        projects_led=42,
+    ),
+    Employee(
+        initials="ІМ",
+        name="Ірина Мельник",
+        role="Технічна директорка (CTO)",
+        group="board",
+        experience_years=12,
+        bio="Архітекторка високонавантажених вебсистем на Python, Django та Kubernetes.",
+        projects_led=38,
+    ),
+    Employee(
+        initials="ДС",
+        name="Дмитро Савченко",
+        role="Операційний директор (COO)",
+        group="board",
+        experience_years=10,
+        bio="Керує операційними процесами, доставкою проєктів і розвитком інженерних команд.",
+        projects_led=29,
+    ),
+    Employee(
+        initials="АБ",
+        name="Анна Бондар",
+        role="Директорка з розвитку продуктів (CPO)",
+        group="board",
+        experience_years=9,
+        bio="Формує продуктову стратегію та відповідає за користувацький досвід усіх рішень NovaSphere.",
+        projects_led=24,
+    ),
 ]
 
 DEPARTMENT_HEADS = [
@@ -119,6 +200,7 @@ DEPARTMENT_HEADS = [
         "name": "Максим Ткаченко",
         "department": "Backend & Python Engineering",
         "team_size": 24,
+        "experience_years": 9,
         "focus": "Django, DRF, FastAPI, мікросервіси та бази даних PostgreSQL.",
     },
     {
@@ -126,6 +208,7 @@ DEPARTMENT_HEADS = [
         "name": "Олена Сидоренко",
         "department": "QA & Automation",
         "team_size": 12,
+        "experience_years": 7,
         "focus": "Автоматизоване тестування API, CI/CD-пайплайни та навантажувальні тести.",
     },
     {
@@ -133,6 +216,7 @@ DEPARTMENT_HEADS = [
         "name": "Віталій Лисенко",
         "department": "Cloud & DevOps",
         "team_size": 10,
+        "experience_years": 8,
         "focus": "Docker, Kubernetes, Terraform та моніторинг 24/7.",
     },
 ]

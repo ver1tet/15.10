@@ -1,6 +1,14 @@
 {% extends "base.html" %}
+{% load company_filters %}
 
-{% block title %}Керівництво — {{ company_name }}{% endblock %}
+{% block title %}Керівництво — {{ block.super }}{% endblock %}
+
+{% block page_intro %}
+{{ block.super }}
+<div class="small text-primary mb-3">
+    Управлінська команда {{ company_profile.name }} · Відділів: <strong>{{ team_directory.summary.departments_count }}</strong>
+</div>
+{% endblock %}
 
 {% block subnav %}
 <ul class="nav nav-pills mb-4 gap-2">
@@ -11,20 +19,38 @@
 {% endblock %}
 
 {% block content %}
-<div class="mb-4">
-    <h1 class="fw-bold mb-1">Керівництво компанії</h1>
-    <p class="text-muted mb-0">Люди, які формують технологічну стратегію та культуру {{ company_name }}.</p>
+{% with stats=team_directory.summary executives=team_directory.executives %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+    <div>
+        <h1 class="fw-bold mb-1">Керівництво компанії</h1>
+        <p class="text-muted mb-0">Люди, які формують технологічну стратегію та культуру {{ company_name }}.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-primary fs-6">Керівників: {{ executives|length }}</span>
+        <span class="badge bg-dark fs-6">Сумарно: {{ stats.total_experience_years|format_experience }}</span>
+    </div>
 </div>
 
+{% if executives %}
 <div class="row g-4">
-    {% for member in team %}
+    {% for member in executives %}
     <div class="col-md-6">
         <div class="card border-0 shadow-sm h-100 card-hover">
             <div class="card-body p-4 d-flex gap-3 align-items-start">
                 <div class="avatar-circle">{{ member.initials }}</div>
                 <div>
-                    <h2 class="h5 fw-bold mb-1">{{ member.name }}</h2>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h2 class="h5 fw-bold mb-0">{{ member.name }}</h2>
+                        {% if member.experience_years >= 12 %}
+                        <span class="badge bg-success-subtle text-success">{{ member.seniority_badge }}</span>
+                        {% else %}
+                        <span class="badge bg-info-subtle text-dark">{{ member.seniority_badge }}</span>
+                        {% endif %}
+                    </div>
                     <div class="text-primary fw-semibold small mb-2">{{ member.role }}</div>
+                    <div class="small text-muted mb-2">
+                        <strong>{{ member.experience_years|format_experience }}</strong> · Керував(ла) {{ member.projects_led }} проєктами
+                    </div>
                     <p class="text-muted mb-0">{{ member.bio }}</p>
                 </div>
             </div>
@@ -32,4 +58,8 @@
     </div>
     {% endfor %}
 </div>
+{% else %}
+<div class="alert alert-warning">Список керівництва наразі порожній.</div>
+{% endif %}
+{% endwith %}
 {% endblock %}

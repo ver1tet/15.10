@@ -1,6 +1,14 @@
 {% extends "base.html" %}
+{% load company_filters %}
 
-{% block title %}{{ section_title }} — {{ company_name }}{% endblock %}
+{% block title %}{{ news_bundle.meta.title }} — {{ block.super }}{% endblock %}
+
+{% block page_intro %}
+{{ block.super }}
+<div class="small text-primary mb-3">
+    Розділ «Новини» · Поточний фільтр: <strong>{{ news_bundle.meta.filter_key|upper }}</strong>
+</div>
+{% endblock %}
 
 {% block subnav %}
 <ul class="nav nav-pills mb-4 gap-2">
@@ -12,28 +20,44 @@
 {% endblock %}
 
 {% block content %}
+{% with meta=news_bundle.meta items=news_bundle.articles %}
 <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
     <div>
-        <h1 class="fw-bold mb-1">{{ section_title }}</h1>
-        <p class="text-muted mb-0">{{ section_subtitle }}</p>
+        <h1 class="fw-bold mb-1">{{ meta.title }}</h1>
+        <p class="text-muted mb-0">{{ meta.subtitle }}</p>
     </div>
-    <span class="badge bg-primary fs-6">Публікацій: {{ news_items|length }}</span>
+    <div class="d-flex gap-2">
+        <span class="badge bg-primary fs-6">Публікацій: {{ items|length }}</span>
+        <span class="badge bg-warning text-dark fs-6">Головних: {{ meta.featured_count }}</span>
+    </div>
 </div>
 
+{% if items %}
 <div class="row g-4">
-    {% for item in news_items %}
+    {% for item in items %}
     <div class="col-12">
         <article class="card border-0 shadow-sm card-hover">
             <div class="card-body p-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-                    <span class="badge bg-primary-subtle text-primary px-3 py-2">{{ item.category }}</span>
-                    <span class="text-muted small">{{ item.date }}</span>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary-subtle text-primary px-3 py-2">{{ item.category|upper }}</span>
+                        {% if item.is_featured %}
+                        <span class="badge bg-warning text-dark">Рекомендуємо</span>
+                        {% else %}
+                        <span class="badge bg-light text-muted border">Архів</span>
+                        {% endif %}
+                    </div>
+                    <span class="text-muted small">{{ item.date }} · {{ item.read_minutes|reading_time }}</span>
                 </div>
-                <h2 class="h4 fw-bold mb-2">{{ item.title }}</h2>
+                <h2 class="h4 fw-bold mb-2">{{ forloop.counter }}. {{ item.title }}</h2>
                 <p class="text-secondary mb-0">{{ item.summary }}</p>
             </div>
         </article>
     </div>
     {% endfor %}
 </div>
+{% else %}
+<div class="alert alert-info">У цій категорії поки немає публікацій.</div>
+{% endif %}
+{% endwith %}
 {% endblock %}
