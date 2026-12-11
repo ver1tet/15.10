@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Досягнення — {{ company_name }}{% endblock %}
+
+{% block subnav %}
+<ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Огляд</a></li>
+    <li class="nav-item"><a class="nav-link active" href="{% url 'home-highlights' %}">Досягнення</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'home-roadmap' %}">План розвитку</a></li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<h1 class="fw-bold mb-1">Ключові досягнення</h1>
+<p class="text-muted mb-4">Нагороди, сертифікації та результати роботи {{ company_name }}.</p>
+<div class="row g-4">
+    {% for item in highlights %}
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+            <div class="card-body p-4">
+                <span class="badge bg-primary mb-3">{{ item.year }}</span>
+                <h2 class="h5 fw-bold mb-2">{{ item.title }}</h2>
+                <p class="text-muted mb-0">{{ item.detail }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

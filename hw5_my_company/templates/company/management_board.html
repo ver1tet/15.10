@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Рада директорів — {{ company_name }}{% endblock %}
+
+{% block subnav %}
+<ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><a class="nav-link" href="{% url 'management' %}">Огляд</a></li>
+    <li class="nav-item"><a class="nav-link active" href="{% url 'management-board' %}">Рада директорів</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'management-departments' %}">Керівники відділів</a></li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<h1 class="fw-bold mb-1">Рада директорів</h1>
+<p class="text-muted mb-4">Виконавчий склад керівництва {{ company_name }}.</p>
+<div class="row g-4">
+    {% for member in team %}
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+            <div class="card-body p-4 d-flex gap-3 align-items-start">
+                <div class="avatar-circle">{{ member.initials }}</div>
+                <div>
+                    <h2 class="h5 fw-bold mb-1">{{ member.name }}</h2>
+                    <div class="text-primary fw-semibold small mb-2">{{ member.role }}</div>
+                    <p class="text-muted mb-0">{{ member.bio }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

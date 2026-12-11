@@ -1,48 +1,32 @@
 # Вебдодаток «Моя Компанія» (`NovaSphere Tech`) на Django
 
-Багатороздільний вебсайт компанії на Django із чіткою структурою URL та catch-all обробкою неіснуючих підшляхів для кожного розділу.
+Багатороздільний вебсайт компанії на Django з окремим додатком `company`, контролерами на класах (**Class-Based Views**, `TemplateView`), підрозділами для кожного з 5 розділів та catch-all обробкою неіснуючих підшляхів.
 
-## Реалізовані маршрути
+## Реалізовані розділи та підрозділи
 
-| Розділ | Базова адреса | Приклади catch-all адрес |
-|---|---|---|
-| Головна | `/` | — |
-| Новини | `/news/` | `/news/yellowsubmarine/`, `/news/2026/`, `/news/last-article/` |
-| Керівництво компанії | `/management/` | `/management/director/`, `/management/ceo/bio/` |
-| Про компанію | `/about/` | `/about/history/`, `/about/team/2020/`, `/about/our-story/1991/` |
-| Контакти | `/contacts/`, `/contact/` | `/contacts/map/`, `/contacts/odesa/tairovo/`, `/contact/us/` |
+| Розділ | Базова адреса | Підрозділи | Catch-all |
+|---|---|---|---|
+| Головна | `/` | `/highlights/`, `/roadmap/` | — |
+| Новини | `/news/` | `/news/releases/`, `/news/events/`, `/news/press/` | `/news/<path:_>/` |
+| Керівництво | `/management/` | `/management/board/`, `/management/departments/` | `/management/<path:_>/` |
+| Про компанію | `/about/` | `/about/history/`, `/about/mission/`, `/about/careers/` | `/about/<path:_>/` |
+| Контакти | `/contacts/`, `/contact/` | `/contacts/offices/`, `/contacts/support/`, `/contacts/feedback/` | `/contacts/<path:_>/`, `/contact/<path:_>/` |
 
-## Структура проєкту
+## Архітектура
 
-```text
-hw5_my_company/
-├── manage.py
-├── company_site/
-│   ├── __init__.py
-│   ├── settings.py
-│   ├── urls.py
-│   ├── views.py
-│   ├── tests.py
-│   └── wsgi.py
-├── templates/
-│   ├── base.html
-│   ├── home.html
-│   ├── news.html
-│   ├── management.html
-│   ├── about.html
-│   └── contacts.html
-├── screenshots/
-│   ├── 01_home.png
-│   └── 02_news_catchall.png
-├── requirements.txt
-└── README.md
-```
+- **`company/`** — окремий Django-додаток:
+  - `views.py` — базовий CBV `BaseCompanyView(TemplateView)` та 18 контролерів на класах для розділів і підрозділів;
+  - `urls.py` — маршрути розділів, підрозділів і catch-all;
+  - `data.py` — структуровані дані компанії;
+  - `tests.py` — автотести всіх маршрутів (основних, підрозділів і catch-all).
+- **`company_site/`** — конфігурація проєкту (`settings.py`, `urls.py` з `include("company.urls")`).
+- **`templates/`** — `base.html` (випадаючі меню для кожного розділу), 5 основних шаблонів і 10 шаблонів підрозділів у `templates/company/`.
 
 ## Запуск і тести
 
 ```bash
 python -m pip install -r requirements.txt
-python manage.py test company_site
+python manage.py test company
 python manage.py runserver
 ```
 
@@ -55,3 +39,6 @@ python manage.py runserver
 
 ### Catch-all сторінка новин (`/news/yellowsubmarine/`)
 ![Новини за catch-all маршрутом](./screenshots/02_news_catchall.png)
+
+### Підрозділ «Керівники відділів» (`/management/departments/`)
+![Підрозділ Керівники відділів](./screenshots/03_subsection_departments.png)

@@ -2,6 +2,15 @@
 
 {% block title %}Про компанію — {{ company_name }}{% endblock %}
 
+{% block subnav %}
+<ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><a class="nav-link active" href="{% url 'about' %}">Огляд</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'about-history' %}">Історія</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'about-mission' %}">Місія та цінності</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'about-careers' %}">Кар'єра</a></li>
+</ul>
+{% endblock %}
+
 {% block content %}
 <div class="mb-4">
     <h1 class="fw-bold mb-1">Про компанію {{ company_name }}</h1>

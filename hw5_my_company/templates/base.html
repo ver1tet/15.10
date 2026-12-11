@@ -55,20 +55,48 @@
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav ms-auto gap-lg-1">
-                    <li class="nav-item">
-                        <a class="nav-link {% if active_page == 'home' %}active fw-semibold{% endif %}" href="{% url 'home' %}">Головна</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if active_page == 'home' %}active fw-semibold{% endif %}" href="{% url 'home' %}" role="button" data-bs-toggle="dropdown">Головна</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'home' %}">Огляд</a></li>
+                            <li><a class="dropdown-item" href="{% url 'home-highlights' %}">Досягнення</a></li>
+                            <li><a class="dropdown-item" href="{% url 'home-roadmap' %}">План розвитку</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if active_page == 'news' %}active fw-semibold{% endif %}" href="{% url 'news' %}">Новини</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if active_page == 'news' %}active fw-semibold{% endif %}" href="{% url 'news' %}" role="button" data-bs-toggle="dropdown">Новини</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'news' %}">Усі новини</a></li>
+                            <li><a class="dropdown-item" href="{% url 'news-releases' %}">Релізи</a></li>
+                            <li><a class="dropdown-item" href="{% url 'news-events' %}">Події</a></li>
+                            <li><a class="dropdown-item" href="{% url 'news-press' %}">Прес-релізи</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if active_page == 'management' %}active fw-semibold{% endif %}" href="{% url 'management' %}">Керівництво</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if active_page == 'management' %}active fw-semibold{% endif %}" href="{% url 'management' %}" role="button" data-bs-toggle="dropdown">Керівництво</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'management' %}">Огляд</a></li>
+                            <li><a class="dropdown-item" href="{% url 'management-board' %}">Рада директорів</a></li>
+                            <li><a class="dropdown-item" href="{% url 'management-departments' %}">Керівники відділів</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if active_page == 'about' %}active fw-semibold{% endif %}" href="{% url 'about' %}">Про компанію</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if active_page == 'about' %}active fw-semibold{% endif %}" href="{% url 'about' %}" role="button" data-bs-toggle="dropdown">Про компанію</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'about' %}">Огляд</a></li>
+                            <li><a class="dropdown-item" href="{% url 'about-history' %}">Історія</a></li>
+                            <li><a class="dropdown-item" href="{% url 'about-mission' %}">Місія та цінності</a></li>
+                            <li><a class="dropdown-item" href="{% url 'about-careers' %}">Кар'єра</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if active_page == 'contacts' %}active fw-semibold{% endif %}" href="{% url 'contacts' %}">Контакти</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if active_page == 'contacts' %}active fw-semibold{% endif %}" href="{% url 'contacts' %}" role="button" data-bs-toggle="dropdown">Контакти</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'contacts' %}">Усі контакти</a></li>
+                            <li><a class="dropdown-item" href="{% url 'contacts-offices' %}">Офіси</a></li>
+                            <li><a class="dropdown-item" href="{% url 'contacts-support' %}">Служба підтримки</a></li>
+                            <li><a class="dropdown-item" href="{% url 'contacts-feedback' %}">Зворотний зв'язок</a></li>
+                        </ul>
                     </li>
                 </ul>
             </div>
@@ -76,13 +104,14 @@
     </nav>
 
     <main class="container py-5">
+        {% block subnav %}{% endblock %}
         {% block content %}{% endblock %}
     </main>
 
     <footer class="bg-white border-top py-3 mt-auto">
         <div class="container d-flex flex-wrap justify-content-between align-items-center text-muted small">
             <span>&copy; 2026 {{ company_name }}. Усі права захищено.</span>
-            <span>Django Multi-Section Company Portal</span>
+            <span>Django CBV App: company</span>
         </div>
     </footer>
 

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Місія та цінності — {{ company_name }}{% endblock %}
+
+{% block subnav %}
+<ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">Огляд</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'about-history' %}">Історія</a></li>
+    <li class="nav-item"><a class="nav-link active" href="{% url 'about-mission' %}">Місія та цінності</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'about-careers' %}">Кар'єра</a></li>
+</ul>
+{% endblock %}
+
+{% block content %}
+<h1 class="fw-bold mb-1">Місія та цінності</h1>
+<p class="text-muted mb-4">Принципи, на яких будується кожен наш проєкт.</p>
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h2 class="h5 fw-bold text-primary mb-2">Наша місія</h2>
+    <p class="text-secondary mb-0">
+        Допомагати бізнесу автоматизувати критичні процеси за допомогою чистої архітектури,
+        відкритих стандартів і сучасного Python-стеку.
+    </p>
+</div>
+<div class="row g-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100 p-4"><h3 class="h6 fw-bold">Якість коду</h3><p class="text-muted mb-0">Обов'язкове код-рев'ю та автотести для кожного релізу.</p></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100 p-4"><h3 class="h6 fw-bold">Відповідальність</h3><p class="text-muted mb-0">Довгострокова підтримка та прозорий SLA.</p></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100 p-4"><h3 class="h6 fw-bold">Командність</h3><p class="text-muted mb-0">Взаємодопомога, менторство та обмін знаннями.</p></div></div>
+</div>
+{% endblock %}

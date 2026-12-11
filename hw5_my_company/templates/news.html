@@ -1,12 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}Новини — {{ company_name }}{% endblock %}
+{% block title %}{{ section_title }} — {{ company_name }}{% endblock %}
+
+{% block subnav %}
+<ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><a class="nav-link {% if active_subpage == 'all' %}active{% endif %}" href="{% url 'news' %}">Усі новини</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_subpage == 'releases' %}active{% endif %}" href="{% url 'news-releases' %}">Релізи</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_subpage == 'events' %}active{% endif %}" href="{% url 'news-events' %}">Події</a></li>
+    <li class="nav-item"><a class="nav-link {% if active_subpage == 'press' %}active{% endif %}" href="{% url 'news-press' %}">Прес-релізи</a></li>
+</ul>
+{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
     <div>
-        <h1 class="fw-bold mb-1">Новини компанії</h1>
-        <p class="text-muted mb-0">Останні релізи, події та оголошення {{ company_name }}.</p>
+        <h1 class="fw-bold mb-1">{{ section_title }}</h1>
+        <p class="text-muted mb-0">{{ section_subtitle }}</p>
     </div>
     <span class="badge bg-primary fs-6">Публікацій: {{ news_items|length }}</span>
 </div>

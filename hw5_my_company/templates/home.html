@@ -2,6 +2,14 @@
 
 {% block title %}Головна — {{ company_name }}{% endblock %}
 
+{% block subnav %}
+<ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item"><a class="nav-link active" href="{% url 'home' %}">Огляд</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'home-highlights' %}">Досягнення</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'home-roadmap' %}">План розвитку</a></li>
+</ul>
+{% endblock %}
+
 {% block content %}
 <section class="hero-section p-5 mb-5 shadow-sm">
     <div class="row align-items-center">
