@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Головна — {{ company_name }}{% endblock %}
+
+{% block content %}
+<section class="hero-section p-5 mb-5 shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-light text-primary mb-3 px-3 py-2">Інженерна ІТ-компанія України</span>
+            <h1 class="display-5 fw-bold mb-3">Створюємо надійні вебплатформи та хмарні сервіси</h1>
+            <p class="lead opacity-90 mb-4">
+                {{ company_name }} допомагає бізнесу проєктувати сучасні цифрові продукти на Python, Django та хмарній інфраструктурі.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'about' %}" class="btn btn-light btn-lg fw-semibold">Дізнатися про нас</a>
+                <a href="{% url 'contacts' %}" class="btn btn-outline-light btn-lg">Зв'язатися з нами</a>
+            </div>
+        </div>
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="bg-white bg-opacity-10 rounded-4 p-4">
+                <div class="row text-center g-3">
+                    <div class="col-6">
+                        <div class="fs-2 fw-bold">8+</div>
+                        <div class="small opacity-75">років на ринку</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="fs-2 fw-bold">120+</div>
+                        <div class="small opacity-75">проєктів</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="fs-2 fw-bold">65</div>
+                        <div class="small opacity-75">інженерів</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="fs-2 fw-bold">99.9%</div>
+                        <div class="small opacity-75">SLA систем</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<h2 class="h4 fw-bold mb-3">Останні новини компанії</h2>
+<div class="row g-4">
+    {% for item in latest_news %}
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary-subtle text-primary">{{ item.category }}</span>
+                    <small class="text-muted">{{ item.date }}</small>
+                </div>
+                <h3 class="h5 fw-bold">{{ item.title }}</h3>
+                <p class="text-muted mb-0">{{ item.summary }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="mt-4">
+    <a href="{% url 'news' %}" class="btn btn-outline-primary">Усі новини компанії &rarr;</a>
+</div>
+{% endblock %}

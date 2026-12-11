@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Контакти — {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="fw-bold mb-1">Контакти</h1>
+    <p class="text-muted mb-0">Зв'яжіться з нашими офісами в Одесі чи Києві або напишіть на пошту.</p>
+</div>
+
+<div class="row g-4">
+    {% for office in offices %}
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100 card-hover">
+            <div class="card-body p-4">
+                <h2 class="h5 fw-bold text-primary mb-3">{{ office.city }}</h2>
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-2 text-secondary">
+                    <li><strong>Адреса:</strong> {{ office.address }}</li>
+                    <li><strong>Телефон:</strong> {{ office.phone }}</li>
+                    <li><strong>Email:</strong> <a href="mailto:{{ office.email }}">{{ office.email }}</a></li>
+                    <li><strong>Графік роботи:</strong> {{ office.hours }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

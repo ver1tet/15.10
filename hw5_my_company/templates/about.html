@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Про компанію — {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="fw-bold mb-1">Про компанію {{ company_name }}</h1>
+    <p class="text-muted mb-0">Наша місія, цінності та ключові напрями розробки.</p>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3">Хто ми</h2>
+        <p class="text-secondary">
+            {{ company_name }} заснована у 2018 році в Одесі як незалежна інженерна команда. Сьогодні ми
+            розробляємо корпоративні вебпортали, REST API, мікросервісні платформи та системи аналітики
+            для клієнтів в Україні та ЄС.
+        </p>
+        <p class="text-secondary mb-0">
+            Наш основний стек — Python, Django, Django REST Framework, PostgreSQL, Docker і сучасні
+            інструменти автоматизації тестування.
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h3 class="h5 fw-bold text-primary mb-2">Прозорість</h3>
+                <p class="text-muted mb-0">Відкриті процеси розробки, зрозумілі терміни та регулярні демонстрації результатів.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h3 class="h5 fw-bold text-primary mb-2">Надійність</h3>
+                <p class="text-muted mb-0">Покриття автотестами, безпека даних та стабільна робота під високими навантаженнями.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h3 class="h5 fw-bold text-primary mb-2">Розвиток</h3>
+                <p class="text-muted mb-0">Власні менторські програми та підтримка молодих Python-розробників.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

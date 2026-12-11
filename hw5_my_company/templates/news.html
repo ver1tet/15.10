@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Новини — {{ company_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+    <div>
+        <h1 class="fw-bold mb-1">Новини компанії</h1>
+        <p class="text-muted mb-0">Останні релізи, події та оголошення {{ company_name }}.</p>
+    </div>
+    <span class="badge bg-primary fs-6">Публікацій: {{ news_items|length }}</span>
+</div>
+
+<div class="row g-4">
+    {% for item in news_items %}
+    <div class="col-12">
+        <article class="card border-0 shadow-sm card-hover">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2">{{ item.category }}</span>
+                    <span class="text-muted small">{{ item.date }}</span>
+                </div>
+                <h2 class="h4 fw-bold mb-2">{{ item.title }}</h2>
+                <p class="text-secondary mb-0">{{ item.summary }}</p>
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
