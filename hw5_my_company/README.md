@@ -61,3 +61,9 @@ python manage.py runserver
 
 ### Кастомна сторінка 404 (`/nonexistent-section/`)
 ![Кастомна сторінка 404](./screenshots/06_custom_404.png)
+
+### Кастомна адмін-панель (`/admin-panel/`) — Відділи та Співробітники
+![Кастомна адмінка — Відділи та Співробітники](./screenshots/07_custom_admin_top.png)
+
+### Кастомна адмін-панель (`/admin-panel/`) — Новини, Офіси та Вакансії
+![Кастомна адмінка — Новини, Офіси та Вакансії](./screenshots/08_custom_admin_tables.png)

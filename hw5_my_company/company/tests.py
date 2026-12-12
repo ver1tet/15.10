@@ -1,6 +1,7 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 from company.data import Employee, NewsArticle
+from company.models import Department, Employee as EmployeeModel, Vacancy
 from company.templatetags.company_filters import (
     format_budget,
     format_experience,
@@ -83,3 +84,76 @@ class CompanyRoutesAndSubsectionsTests(SimpleTestCase):
         projects = self.client.get("/projects/")
         self.assertContains(projects, "Засновано у 2018 р.")
         self.assertContains(projects, "$145 000")
+
+
+class CustomAdminPanelTests(TestCase):
+    def test_admin_panel_renders(self) -> None:
+        response = self.client.get("/admin-panel/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "company/custom_admin.html")
+
+    def test_department_and_employee_crud(self) -> None:
+        resp = self.client.post(
+            "/admin-panel/",
+            {
+                "action": "create_department",
+                "name": "AI Research",
+                "slug": "ai-research",
+                "head_name": "Іван Петренко",
+                "team_size": 6,
+                "focus": "ML та аналітика",
+            },
+            follow=True,
+        )
+        self.assertEqual(resp.status_code, 200)
+        dept = Department.objects.get(slug="ai-research")
+
+        self.client.post(
+            "/admin-panel/",
+            {
+                "action": "create_employee",
+                "full_name": "Марія Іваненко",
+                "role": "ML Engineer",
+                "department_id": dept.id,
+                "experience_years": 4,
+                "bio": "Моделі комп'ютерного зору.",
+            },
+        )
+        emp = EmployeeModel.objects.get(full_name="Марія Іваненко")
+        self.assertEqual(emp.department, dept)
+
+        self.client.post(
+            "/admin-panel/",
+            {
+                "action": "update_department",
+                "department_id": dept.id,
+                "name": "AI & Data Science",
+                "slug": "ai-research",
+                "head_name": "Іван Петренко",
+                "team_size": 10,
+                "focus": "ML, LLM та аналітика",
+            },
+        )
+        dept.refresh_from_db()
+        self.assertEqual(dept.name, "AI & Data Science")
+        self.assertEqual(dept.team_size, 10)
+
+        self.client.post(
+            "/admin-panel/",
+            {
+                "action": "create_vacancy",
+                "title": "Python Intern",
+                "location": "Remote",
+                "tech_stack": "Python, Django",
+                "salary_usd": 800,
+                "is_open": "on",
+            },
+        )
+        vac = Vacancy.objects.get(title="Python Intern")
+        self.assertTrue(vac.is_open)
+        self.client.post("/admin-panel/", {"action": "toggle_vacancy", "vacancy_id": vac.id})
+        vac.refresh_from_db()
+        self.assertFalse(vac.is_open)
+
+        self.client.post("/admin-panel/", {"action": "delete_employee", "employee_id": emp.id})
+        self.assertFalse(EmployeeModel.objects.filter(id=emp.id).exists())

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVASPHERE // CUSTOM ADMIN CONSOLE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #070510;
+            --bg-panel: rgba(16, 13, 33, 0.9);
+            --bg-input: #0c091d;
+            --neon-pink: #ff2a85;
+            --neon-cyan: #00f0ff;
+            --neon-yellow: #fcee0a;
+            --neon-green: #05ffa1;
+            --neon-red: #ff2a4b;
+            --text-main: #f0f4ff;
+            --text-muted: #9aa0c4;
+            --border-cyan: rgba(0, 240, 255, 0.35);
+            --border-pink: rgba(255, 42, 133, 0.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: 'Chakra Petch', sans-serif;
+            line-height: 1.5;
+            padding: 1.75rem 1rem 4rem;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(255, 42, 133, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.14) 0%, transparent 45%),
+                linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .container { max-width: 1360px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+            padding: 1.4rem 1.8rem;
+            background: linear-gradient(135deg, rgba(25, 14, 48, 0.94), rgba(10, 18, 36, 0.94));
+            border: 1px solid var(--border-pink);
+            border-left: 5px solid var(--neon-pink);
+            border-right: 5px solid var(--neon-cyan);
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65);
+        }
+
+        .brand-tag {
+            background: var(--neon-yellow);
+            color: #050505;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.72rem;
+            padding: 0.2rem 0.55rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 0.35rem;
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #ffffff 0%, var(--neon-cyan) 55%, var(--neon-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon-cyan);
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .stat-chip {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid var(--border-cyan);
+            padding: 0.45rem 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .stat-chip strong {
+            display: block;
+            font-size: 1.15rem;
+            color: var(--neon-yellow);
+        }
+
+        .alert {
+            padding: 0.85rem 1.15rem;
+            margin-bottom: 1.25rem;
+            border-left: 4px solid var(--neon-green);
+            background: rgba(5, 255, 161, 0.12);
+            color: var(--neon-green);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+        }
+
+        .alert.error {
+            border-left-color: var(--neon-red);
+            background: rgba(255, 42, 75, 0.14);
+            color: #ff8095;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-cyan);
+            padding: 1.25rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .panel.pink { border-color: var(--border-pink); }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-header h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--neon-cyan);
+        }
+
+        .panel.pink .panel-header h2 { color: var(--neon-pink); }
+
+        .form-group { margin-bottom: 0.75rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+
+        label {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+        }
+
+        input[type="text"], input[type="number"], input[type="email"], input[type="date"], select, textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            color: var(--text-main);
+            padding: 0.5rem 0.65rem;
+            font-family: inherit;
+            font-size: 0.88rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.2);
+        }
+
+        .search-input {
+            max-width: 240px;
+            font-size: 0.82rem;
+            padding: 0.38rem 0.65rem !important;
+        }
+
+        .btn {
+            display: inline-block;
+            border: 1px solid var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.14);
+            color: var(--neon-cyan);
+            padding: 0.45rem 0.9rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover { background: var(--neon-cyan); color: #050505; }
+        .btn-pink { border-color: var(--neon-pink); background: rgba(255, 42, 133, 0.16); color: var(--neon-pink); }
+        .btn-pink:hover { background: var(--neon-pink); color: #ffffff; }
+        .btn-yellow { border-color: var(--neon-yellow); background: rgba(252, 238, 10, 0.14); color: var(--neon-yellow); }
+        .btn-yellow:hover { background: var(--neon-yellow); color: #050505; }
+        .btn-danger { border-color: var(--neon-red); background: rgba(255, 42, 75, 0.15); color: #ff6b84; }
+        .btn-danger:hover { background: var(--neon-red); color: #ffffff; }
+        .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            vertical-align: top;
+        }
+
+        th {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.06);
+        }
+
+        .panel.pink th { color: var(--neon-pink); background: rgba(255, 42, 133, 0.08); }
+
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.45rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .badge.open { border-color: var(--neon-green); color: var(--neon-green); }
+        .badge.closed { border-color: var(--neon-red); color: #ff6b84; }
+        .badge.featured { border-color: var(--neon-yellow); color: var(--neon-yellow); }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 3, 14, 0.82);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.active { display: flex; }
+
+        .modal {
+            width: 100%;
+            max-width: 520px;
+            background: #100d21;
+            border: 1px solid var(--neon-cyan);
+            padding: 1.35rem;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <span class="brand-tag">DJANGO ORM // CUSTOM ADMIN v2.0</span>
+            <h1>NOVASPHERE // ADMIN CONSOLE</h1>
+            <div class="subtitle">Керування БД «Моя Компанія» · 5 таблиць · Повний CRUD</div>
+        </div>
+        <div class="stats">
+            <div class="stat-chip"><strong>{{ departments|length }}</strong>Відділи</div>
+            <div class="stat-chip"><strong>{{ employees|length }}</strong>Співробітники</div>
+            <div class="stat-chip"><strong>{{ news_articles|length }}</strong>Новини</div>
+            <div class="stat-chip"><strong>{{ offices|length }}</strong>Офіси</div>
+            <div class="stat-chip"><strong>{{ vacancies|length }}</strong>Вакансії</div>
+            <a href="{% url 'home' %}" class="btn btn-yellow">← На сайт</a>
+        </div>
+    </header>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}error{% endif %}">
+                [SYS] {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- 1. ВІДДІЛИ -->
+    <section class="grid-2">
+        <div class="panel">
+            <div class="panel-header"><h2>// 01. Додати відділ</h2></div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_department">
+                <div class="form-group">
+                    <label>Назва відділу</label>
+                    <input type="text" name="name" placeholder="Backend Engineering" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Slug</label>
+                        <input type="text" name="slug" placeholder="backend-eng">
+                    </div>
+                    <div class="form-group">
+                        <label>Команда (осіб)</label>
+                        <input type="number" name="team_size" min="1" value="8" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Керівник відділу</label>
+                    <input type="text" name="head_name" placeholder="Максим Ткаченко" required>
+                </div>
+                <div class="form-group">
+                    <label>Основний напрям</label>
+                    <textarea name="focus" rows="2" placeholder="Django, DRF, PostgreSQL..." required></textarea>
+                </div>
+                <button type="submit" class="btn">+ Створити відділ</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>// Таблиця: company_department ({{ departments|length }})</h2>
+                <input type="text" id="searchDepts" class="search-input" placeholder="Пошук відділів...">
+            </div>
+            <div class="table-wrap">
+                <table id="deptsTable">
+                    <thead>
+                        <tr><th>ID</th><th>Назва</th><th>Керівник</th><th>Команда</th><th>Напрям</th><th>Дії</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in departments %}
+                        <tr>
+                            <td>#{{ dept.id }}</td>
+                            <td><strong>{{ dept.name }}</strong><br><small style="color:var(--text-muted)">{{ dept.slug }}</small></td>
+                            <td>{{ dept.head_name }}</td>
+                            <td><span class="badge">{{ dept.team_size }} осіб</span></td>
+                            <td>{{ dept.focus }}</td>
+                            <td class="actions">
+                                <button type="button" class="btn btn-sm"
+                                    onclick="openEditDeptModal('{{ dept.id }}', '{{ dept.name|escapejs }}', '{{ dept.slug|escapejs }}', '{{ dept.head_name|escapejs }}', '{{ dept.team_size }}', '{{ dept.focus|escapejs }}')">
+                                    Ред.
+                                </button>
+                                <form method="POST" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_department">
+                                    <input type="hidden" name="department_id" value="{{ dept.id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Вид.</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. СПІВРОБІТНИКИ -->
+    <section class="grid-2">
+        <div class="panel pink">
+            <div class="panel-header"><h2>// 02. Додати співробітника</h2></div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_employee">
+                <div class="form-group">
+                    <label>П.І.Б.</label>
+                    <input type="text" name="full_name" placeholder="Олександр Коваленко" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Посада</label>
+                        <input type="text" name="role" placeholder="Senior Python Dev" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Досвід (років)</label>
+                        <input type="number" name="experience_years" min="0" value="5" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Відділ</label>
+                    <select name="department_id">
+                        <option value="">— Без відділу —</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Біографія</label>
+                    <textarea name="bio" rows="2" placeholder="Коротко про досвід..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-pink">+ Додати співробітника</button>
+            </form>
+        </div>
+
+        <div class="panel pink">
+            <div class="panel-header">
+                <h2>// Таблиця: company_employee ({{ employees|length }})</h2>
+                <input type="text" id="searchEmps" class="search-input" placeholder="Пошук співробітників...">
+            </div>
+            <div class="table-wrap">
+                <table id="empsTable">
+                    <thead>
+                        <tr><th>ID</th><th>П.І.Б.</th><th>Посада</th><th>Відділ</th><th>Досвід</th><th>Дії</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employees %}
+                        <tr>
+                            <td>#{{ emp.id }}</td>
+                            <td><strong>{{ emp.full_name }}</strong></td>
+                            <td>{{ emp.role }}</td>
+                            <td>{% if emp.department %}<span class="badge">{{ emp.department.name }}</span>{% else %}—{% endif %}</td>
+                            <td>{{ emp.experience_years }} р.</td>
+                            <td class="actions">
+                                <button type="button" class="btn btn-pink btn-sm"
+                                    onclick="openEditEmpModal('{{ emp.id }}', '{{ emp.full_name|escapejs }}', '{{ emp.role|escapejs }}', '{{ emp.department_id|default_if_none:"" }}', '{{ emp.experience_years }}', '{{ emp.bio|escapejs }}')">
+                                    Ред.
+                                </button>
+                                <form method="POST" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_employee">
+                                    <input type="hidden" name="employee_id" value="{{ emp.id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Вид.</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. НОВИНИ -->
+    <section class="grid-2">
+        <div class="panel">
+            <div class="panel-header"><h2>// 03. Додати новину</h2></div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_news">
+                <div class="form-group">
+                    <label>Заголовок</label>
+                    <input type="text" name="title" placeholder="Реліз нової версії..." required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Категорія</label>
+                        <select name="category">
+                            {% for code, label in news_categories %}
+                                <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата публікації</label>
+                        <input type="date" name="published_at" value="2026-12-12" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Короткий зміст</label>
+                    <textarea name="summary" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" name="is_featured"> Головна новина</label>
+                </div>
+                <button type="submit" class="btn">+ Опублікувати</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>// Таблиця: company_newsarticle ({{ news_articles|length }})</h2>
+                <input type="text" id="searchNews" class="search-input" placeholder="Пошук новин...">
+            </div>
+            <div class="table-wrap">
+                <table id="newsTable">
+                    <thead>
+                        <tr><th>ID</th><th>Заголовок</th><th>Категорія</th><th>Дата</th><th>Статус</th><th>Дії</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in news_articles %}
+                        <tr>
+                            <td>#{{ item.id }}</td>
+                            <td><strong>{{ item.title }}</strong></td>
+                            <td><span class="badge">{{ item.get_category_display }}</span></td>
+                            <td>{{ item.published_at }}</td>
+                            <td>{% if item.is_featured %}<span class="badge featured">Головна</span>{% else %}Звичайна{% endif %}</td>
+                            <td>
+                                <form method="POST" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_news">
+                                    <input type="hidden" name="news_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Вид.</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. ОФІСИ -->
+    <section class="grid-2">
+        <div class="panel pink">
+            <div class="panel-header"><h2>// 04. Додати офіс</h2></div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_office">
+                <div class="form-row">
+                    <div class="form-group"><label>Місто</label><input type="text" name="city" placeholder="Львів" required></div>
+                    <div class="form-group"><label>Телефон</label><input type="text" name="phone" placeholder="+38 (032) ..." required></div>
+                </div>
+                <div class="form-group"><label>Адреса</label><input type="text" name="address" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+                    <div class="form-group"><label>Графік</label><input type="text" name="working_hours" value="Пн–Пт: 09:00 – 18:00" required></div>
+                </div>
+                <button type="submit" class="btn btn-pink">+ Додати офіс</button>
+            </form>
+        </div>
+
+        <div class="panel pink">
+            <div class="panel-header"><h2>// Таблиця: company_office ({{ offices|length }})</h2></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Місто</th><th>Адреса</th><th>Контакти</th><th>Дії</th></tr></thead>
+                    <tbody>
+                        {% for office in offices %}
+                        <tr>
+                            <td>#{{ office.id }}</td>
+                            <td><strong>{{ office.city }}</strong></td>
+                            <td>{{ office.address }}</td>
+                            <td>{{ office.phone }}<br><small>{{ office.email }}</small></td>
+                            <td>
+                                <form method="POST" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_office">
+                                    <input type="hidden" name="office_id" value="{{ office.id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Вид.</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. ВАКАНСІЇ -->
+    <section class="grid-2">
+        <div class="panel">
+            <div class="panel-header"><h2>// 05. Додати вакансію</h2></div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_vacancy">
+                <div class="form-group"><label>Назва вакансії</label><input type="text" name="title" placeholder="Python Backend Engineer" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Локація</label><input type="text" name="location" placeholder="Одеса / Remote" required></div>
+                    <div class="form-group"><label>Зарплата (USD)</label><input type="number" name="salary_usd" min="0" placeholder="2500"></div>
+                </div>
+                <div class="form-group"><label>Технологічний стек</label><input type="text" name="tech_stack" placeholder="Python, Django, DRF, PostgreSQL" required></div>
+                <div class="form-group"><label><input type="checkbox" name="is_open" checked> Вакансія відкрита</label></div>
+                <button type="submit" class="btn">+ Додати вакансію</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header"><h2>// Таблиця: company_vacancy ({{ vacancies|length }})</h2></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Вакансія</th><th>Локація</th><th>Зарплата</th><th>Статус</th><th>Дії</th></tr></thead>
+                    <tbody>
+                        {% for vac in vacancies %}
+                        <tr>
+                            <td>#{{ vac.id }}</td>
+                            <td><strong>{{ vac.title }}</strong><br><small style="color:var(--text-muted)">{{ vac.tech_stack }}</small></td>
+                            <td>{{ vac.location }}</td>
+                            <td>{% if vac.salary_usd %}${{ vac.salary_usd }}{% else %}За співбесідою{% endif %}</td>
+                            <td>
+                                {% if vac.is_open %}<span class="badge open">Відкрита</span>{% else %}<span class="badge closed">Закрита</span>{% endif %}
+                            </td>
+                            <td class="actions">
+                                <form method="POST" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="toggle_vacancy">
+                                    <input type="hidden" name="vacancy_id" value="{{ vac.id }}">
+                                    <button type="submit" class="btn btn-yellow btn-sm">Статус</button>
+                                </form>
+                                <form method="POST" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_vacancy">
+                                    <input type="hidden" name="vacancy_id" value="{{ vac.id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Вид.</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- МОДАЛЬНЕ ВІКНО: РЕДАГУВАННЯ ВІДДІЛУ -->
+<div class="modal-backdrop" id="editDeptModal">
+    <div class="modal">
+        <div class="panel-header">
+            <h2>// Редагувати відділ</h2>
+            <button type="button" class="btn btn-sm" onclick="closeModals()">✕</button>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_department">
+            <input type="hidden" name="department_id" id="edit_dept_id">
+            <div class="form-group"><label>Назва</label><input type="text" name="name" id="edit_dept_name" required></div>
+            <div class="form-row">
+                <div class="form-group"><label>Slug</label><input type="text" name="slug" id="edit_dept_slug" required></div>
+                <div class="form-group"><label>Команда</label><input type="number" name="team_size" id="edit_dept_size" required></div>
+            </div>
+            <div class="form-group"><label>Керівник</label><input type="text" name="head_name" id="edit_dept_head" required></div>
+            <div class="form-group"><label>Напрям</label><textarea name="focus" id="edit_dept_focus" rows="2" required></textarea></div>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button type="submit" class="btn">Зберегти</button>
+                <button type="button" class="btn btn-danger" onclick="closeModals()">Скасувати</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- МОДАЛЬНЕ ВІКНО: РЕДАГУВАННЯ СПІВРОБІТНИКА -->
+<div class="modal-backdrop" id="editEmpModal">
+    <div class="modal" style="border-color: var(--neon-pink);">
+        <div class="panel-header">
+            <h2 style="color: var(--neon-pink);">// Редагувати співробітника</h2>
+            <button type="button" class="btn btn-pink btn-sm" onclick="closeModals()">✕</button>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_employee">
+            <input type="hidden" name="employee_id" id="edit_emp_id">
+            <div class="form-group"><label>П.І.Б.</label><input type="text" name="full_name" id="edit_emp_name" required></div>
+            <div class="form-row">
+                <div class="form-group"><label>Посада</label><input type="text" name="role" id="edit_emp_role" required></div>
+                <div class="form-group"><label>Досвід (років)</label><input type="number" name="experience_years" id="edit_emp_exp" required></div>
+            </div>
+            <div class="form-group">
+                <label>Відділ</label>
+                <select name="department_id" id="edit_emp_dept">
+                    <option value="">— Без відділу —</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group"><label>Біографія</label><textarea name="bio" id="edit_emp_bio" rows="2" required></textarea></div>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button type="submit" class="btn btn-pink">Зберегти</button>
+                <button type="button" class="btn btn-danger" onclick="closeModals()">Скасувати</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditDeptModal(id, name, slug, head, size, focus) {
+        document.getElementById('edit_dept_id').value = id;
+        document.getElementById('edit_dept_name').value = name;
+        document.getElementById('edit_dept_slug').value = slug;
+        document.getElementById('edit_dept_head').value = head;
+        document.getElementById('edit_dept_size').value = size;
+        document.getElementById('edit_dept_focus').value = focus;
+        document.getElementById('editDeptModal').classList.add('active');
+    }
+
+    function openEditEmpModal(id, name, role, deptId, exp, bio) {
+        document.getElementById('edit_emp_id').value = id;
+        document.getElementById('edit_emp_name').value = name;
+        document.getElementById('edit_emp_role').value = role;
+        document.getElementById('edit_emp_dept').value = deptId;
+        document.getElementById('edit_emp_exp').value = exp;
+        document.getElementById('edit_emp_bio').value = bio;
+        document.getElementById('editEmpModal').classList.add('active');
+    }
+
+    function closeModals() {
+        document.getElementById('editDeptModal').classList.remove('active');
+        document.getElementById('editEmpModal').classList.remove('active');
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-backdrop')) closeModals();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModals();
+    });
+
+    function setupFilter(inputId, tableId) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        input.addEventListener('keyup', function() {
+            const q = this.value.toLowerCase();
+            document.querySelectorAll(`#${tableId} tbody tr`).forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+    }
+
+    setupFilter('searchDepts', 'deptsTable');
+    setupFilter('searchEmps', 'empsTable');
+    setupFilter('searchNews', 'newsTable');
+</script>
+</body>
+</html>

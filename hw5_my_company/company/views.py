@@ -1,8 +1,14 @@
+from datetime import date
 from typing import Any
 
+from django.contrib import messages
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.utils.text import slugify
 from django.views.generic import TemplateView
 
 from . import data
+from .models import Department, Employee, NewsArticle, Office, Vacancy
 
 
 class BaseCompanyView(TemplateView):
@@ -239,6 +245,151 @@ class CustomNotFoundView(BaseCompanyView):
     template_name = "404.html"
     active_page = "not-found"
 
-    def get(self, request, *args: Any, **kwargs: Any):
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         context = self.get_context_data(requested_path=request.path, **kwargs)
         return self.render_to_response(context, status=404)
+
+
+class CustomAdminPanelView(BaseCompanyView):
+    """Кастомна адмін-панель (CRUD) для всіх 5 моделей бази даних компанії."""
+
+    template_name = "company/custom_admin.html"
+    active_page = "custom-admin"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["departments"] = Department.objects.prefetch_related("employees").all().order_by("id")
+        context["employees"] = Employee.objects.select_related("department").all().order_by("id")
+        context["news_articles"] = NewsArticle.objects.all().order_by("-published_at", "-id")
+        context["offices"] = Office.objects.all().order_by("id")
+        context["vacancies"] = Vacancy.objects.all().order_by("id")
+        context["news_categories"] = NewsArticle.Category.choices
+        return context
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        action = request.POST.get("action", "")
+
+        try:
+            # --- ВІДДІЛИ ---
+            if action == "create_department":
+                name = request.POST.get("name", "").strip()
+                raw_slug = request.POST.get("slug", "").strip() or slugify(name) or f"dept-{Department.objects.count() + 1}"
+                Department.objects.create(
+                    name=name,
+                    slug=raw_slug,
+                    head_name=request.POST.get("head_name", "").strip(),
+                    team_size=int(request.POST.get("team_size") or 1),
+                    focus=request.POST.get("focus", "").strip(),
+                )
+                messages.success(request, f"Відділ «{name}» успішно додано!")
+
+            elif action == "update_department":
+                dept = get_object_or_404(Department, id=request.POST.get("department_id"))
+                dept.name = request.POST.get("name", "").strip()
+                dept.slug = request.POST.get("slug", "").strip() or dept.slug
+                dept.head_name = request.POST.get("head_name", "").strip()
+                dept.team_size = int(request.POST.get("team_size") or 1)
+                dept.focus = request.POST.get("focus", "").strip()
+                dept.save()
+                messages.success(request, f"Відділ «{dept.name}» оновлено!")
+
+            elif action == "delete_department":
+                dept = get_object_or_404(Department, id=request.POST.get("department_id"))
+                name = dept.name
+                dept.delete()
+                messages.success(request, f"Відділ «{name}» видалено.")
+
+            # --- СПІВРОБІТНИКИ ---
+            elif action == "create_employee":
+                dept_id = request.POST.get("department_id") or None
+                dept = get_object_or_404(Department, id=dept_id) if dept_id else None
+                emp = Employee.objects.create(
+                    full_name=request.POST.get("full_name", "").strip(),
+                    role=request.POST.get("role", "").strip(),
+                    department=dept,
+                    experience_years=int(request.POST.get("experience_years") or 0),
+                    bio=request.POST.get("bio", "").strip(),
+                )
+                messages.success(request, f"Співробітника «{emp.full_name}» успішно додано!")
+
+            elif action == "update_employee":
+                emp = get_object_or_404(Employee, id=request.POST.get("employee_id"))
+                dept_id = request.POST.get("department_id") or None
+                emp.full_name = request.POST.get("full_name", "").strip()
+                emp.role = request.POST.get("role", "").strip()
+                emp.department = get_object_or_404(Department, id=dept_id) if dept_id else None
+                emp.experience_years = int(request.POST.get("experience_years") or 0)
+                emp.bio = request.POST.get("bio", "").strip()
+                emp.save()
+                messages.success(request, f"Дані співробітника «{emp.full_name}» оновлено!")
+
+            elif action == "delete_employee":
+                emp = get_object_or_404(Employee, id=request.POST.get("employee_id"))
+                name = emp.full_name
+                emp.delete()
+                messages.success(request, f"Співробітника «{name}» видалено.")
+
+            # --- НОВИНИ ---
+            elif action == "create_news":
+                pub = request.POST.get("published_at") or date.today().isoformat()
+                article = NewsArticle.objects.create(
+                    title=request.POST.get("title", "").strip(),
+                    category=request.POST.get("category", NewsArticle.Category.RELEASES),
+                    summary=request.POST.get("summary", "").strip(),
+                    published_at=pub,
+                    is_featured=request.POST.get("is_featured") == "on",
+                )
+                messages.success(request, f"Новину «{article.title}» опубліковано!")
+
+            elif action == "delete_news":
+                article = get_object_or_404(NewsArticle, id=request.POST.get("news_id"))
+                title = article.title
+                article.delete()
+                messages.success(request, f"Новину «{title}» видалено.")
+
+            # --- ОФІСИ ---
+            elif action == "create_office":
+                office = Office.objects.create(
+                    city=request.POST.get("city", "").strip(),
+                    address=request.POST.get("address", "").strip(),
+                    phone=request.POST.get("phone", "").strip(),
+                    email=request.POST.get("email", "").strip(),
+                    working_hours=request.POST.get("working_hours", "").strip(),
+                )
+                messages.success(request, f"Офіс «{office.city}» додано!")
+
+            elif action == "delete_office":
+                office = get_object_or_404(Office, id=request.POST.get("office_id"))
+                city = office.city
+                office.delete()
+                messages.success(request, f"Офіс «{city}» видалено.")
+
+            # --- ВАКАНСІЇ ---
+            elif action == "create_vacancy":
+                salary_raw = request.POST.get("salary_usd", "").strip()
+                vacancy = Vacancy.objects.create(
+                    title=request.POST.get("title", "").strip(),
+                    location=request.POST.get("location", "").strip(),
+                    tech_stack=request.POST.get("tech_stack", "").strip(),
+                    salary_usd=int(salary_raw) if salary_raw else None,
+                    is_open=request.POST.get("is_open") == "on",
+                )
+                messages.success(request, f"Вакансію «{vacancy.title}» створено!")
+
+            elif action == "toggle_vacancy":
+                vacancy = get_object_or_404(Vacancy, id=request.POST.get("vacancy_id"))
+                vacancy.is_open = not vacancy.is_open
+                vacancy.save()
+                status_text = "відкрито" if vacancy.is_open else "закрито"
+                messages.success(request, f"Вакансію «{vacancy.title}» {status_text}.")
+
+            elif action == "delete_vacancy":
+                vacancy = get_object_or_404(Vacancy, id=request.POST.get("vacancy_id"))
+                title = vacancy.title
+                vacancy.delete()
+                messages.success(request, f"Вакансію «{title}» видалено.")
+
+        except Exception as exc:
+            messages.error(request, f"Помилка виконання операції: {exc}")
+
+        return redirect("custom-admin")

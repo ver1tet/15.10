@@ -31,6 +31,8 @@ urlpatterns = [
     path("contacts/offices/", views.ContactsOfficesView.as_view(), name="contacts-offices"),
     path("contacts/support/", views.ContactsSupportView.as_view(), name="contacts-support"),
     path("contacts/feedback/", views.ContactsFeedbackView.as_view(), name="contacts-feedback"),
+    # Кастомна адмін-панель (CRUD для всіх 5 моделей БД)
+    path("admin-panel/", views.CustomAdminPanelView.as_view(), name="custom-admin"),
     # Catch-all для «сміттєвих» адрес у кожному розділі (завжди в кінці!)
     path("news/<path:_>/", views.NewsListView.as_view(), name="news-catchall"),
     path("management/<path:_>/", views.ManagementView.as_view(), name="mgmt-catchall"),
