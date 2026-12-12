@@ -31,6 +31,16 @@
 - `/blog/` → переадресація (`302 RedirectView`) на `/news/`
 - Будь-який неіснуючий розділ (наприклад, `/nonexistent-section/`) → кастомна сторінка **404** (`templates/404.html`, HTTP `404 Not Found`).
 
+## Моделі БД та міграції (`company/models.py` + `db.sqlite3`)
+
+У файлі [`company/models.py`](./company/models.py) створено 5 Django-моделей (по 5 полів у кожній), згенеровано міграцію [`company/migrations/0001_initial.py`](./company/migrations/0001_initial.py) та застосовано її до [`db.sqlite3`](./db.sqlite3) (порожні таблиці):
+
+1. `Department` (`company_department`) — `name`, `slug`, `head_name`, `team_size`, `focus`
+2. `Employee` (`company_employee`) — `full_name`, `role`, `department` (`ForeignKey`), `experience_years`, `bio`
+3. `NewsArticle` (`company_newsarticle`) — `title`, `category`, `summary`, `published_at`, `is_featured`
+4. `Office` (`company_office`) — `city`, `address`, `phone`, `email`, `working_hours`
+5. `Vacancy` (`company_vacancy`) — `title`, `location`, `tech_stack`, `salary_usd`, `is_open`
+
 ## Запуск і тести
 
 ```bash
