@@ -301,3 +301,18 @@ class ServicePaginationTests(TestCase):
         self.assertEqual(page5.status_code, 200)
         self.assertEqual(len(page5.context["services"]), 12)
         self.assertContains(page5, "101–112")
+
+
+class DjangoAdminAndPhotoTests(TestCase):
+    def test_django_admin_requires_login_and_shows_service_photo(self) -> None:
+        from django.contrib.auth import get_user_model
+
+        self.assertRedirects(self.client.get("/admin/"), "/admin/login/?next=/admin/")
+
+        user_model = get_user_model()
+        user_model.objects.create_superuser("testadmin", "a@b.com", "pass12345")
+        self.client.force_login(user_model.objects.get(username="testadmin"))
+
+        changelist = self.client.get("/admin/company/service/")
+        self.assertEqual(changelist.status_code, 200)
+        self.assertContains(changelist, "NovaSphere Tech")

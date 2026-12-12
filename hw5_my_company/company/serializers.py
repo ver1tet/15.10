@@ -58,4 +58,13 @@ class VacancySerializer(serializers.ModelSerializer):
 class ServiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Service
-        fields = ["id", "sku", "title", "category", "price_usd", "delivery_days", "description"]
+        fields = [
+            "id",
+            "sku",
+            "title",
+            "category",
+            "price_usd",
+            "delivery_days",
+            "description",
+            "photo",
+        ]

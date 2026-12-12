@@ -109,3 +109,16 @@ python manage.py runserver
 
 #### Чиста JSON-відповідь сервера (`/api/v1/employees/?format=json`)
 ![DRF Employees JSON Response](./screenshots/14_drf_employees_json.png)
+
+### Вбудована Django Admin (`/admin/`) та фото послуг (`Service.photo`)
+
+- У [`company/admin.py`](./company/admin.py) зареєстровано всі 6 моделей (`Department`, `Employee`, `NewsArticle`, `Office`, `Vacancy`, `Service`).
+- До моделі `Service` додано поле `photo = models.ImageField(upload_to="services/")` (міграція `0003_service_photo.py`), налаштовано `MEDIA_URL = "/media/"` та `MEDIA_ROOT`.
+- В адмінці `ServiceAdmin` показує мініатюру прикріпленого фото (`photo_preview`), а на сторінці `/services/` та в DRF API `/api/v1/services/` фото автоматично відображаються для кожної послуги.
+- Суперкористувач Django Admin: `admin` / `admin123`.
+
+#### Django Admin — список послуг із прев'ю фото (`/admin/company/service/`)
+![Django Admin Service Photo Preview](./screenshots/15_django_admin_services_photo.png)
+
+#### Каталог послуг із прикріпленими фото (`/services/`)
+![Каталог послуг із фото](./screenshots/16_services_with_photos.png)

@@ -117,6 +117,7 @@ class Service(models.Model):
     price_usd = models.PositiveIntegerField("Вартість (USD)")
     delivery_days = models.PositiveSmallIntegerField("Термін (днів)", default=14)
     description = models.TextField("Опис послуги")
+    photo = models.ImageField("Фото послуги", upload_to="services/", null=True, blank=True)
 
     class Meta:
         verbose_name = "Послуга"
