@@ -173,7 +173,51 @@ class CustomAdminPanelTests(TestCase):
         vac_id = created.json()["id"]
 
         deleted = self.client.delete(f"/api/vacancies/{vac_id}/")
-        self.assertEqual(deleted.status_code, 200)
+        self.assertEqual(deleted.status_code, 204)
+
+
+class DRFEndpointsTests(TestCase):
+    def test_api_v1_root_and_collections(self) -> None:
+        root = self.client.get("/api/v1/", HTTP_ACCEPT="application/json")
+        self.assertEqual(root.status_code, 200)
+        root_json = root.json()
+        for key in ("departments", "employees", "news", "offices", "vacancies", "services"):
+            self.assertIn(key, root_json)
+
+        for endpoint in (
+            "/api/v1/departments/",
+            "/api/v1/employees/",
+            "/api/v1/news/",
+            "/api/v1/offices/",
+            "/api/v1/vacancies/",
+            "/api/v1/services/",
+            "/api/v1/overview/",
+        ):
+            with self.subTest(endpoint=endpoint):
+                resp = self.client.get(endpoint, HTTP_ACCEPT="application/json")
+                self.assertEqual(resp.status_code, 200)
+                self.assertEqual(resp["Content-Type"], "application/json")
+
+    def test_drf_services_pagination_and_vacancy_crud(self) -> None:
+        Service.objects.bulk_create(
+            [
+                Service(
+                    title=f"DRF Service #{i}",
+                    sku=f"DRF-{i:03d}",
+                    category="Cloud",
+                    price_usd=1500,
+                    delivery_days=10,
+                    description="Опис",
+                )
+                for i in range(1, 31)
+            ]
+        )
+        resp = self.client.get("/api/v1/services/", HTTP_ACCEPT="application/json")
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.json()
+        self.assertEqual(payload["count"], 30)
+        self.assertEqual(len(payload["results"]), 25)
+        self.assertIsNotNone(payload["next"])
 
 
 class AuthFlowTests(TestCase):

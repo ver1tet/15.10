@@ -85,3 +85,27 @@ python manage.py runserver
 
 #### Сторінка 5 (`101–112 із 112`, 12 елементів)
 ![Пагінація — сторінка 5](./screenshots/11_pagination_page5.png)
+
+### Django REST Framework API (`/api/v1/`)
+
+Реалізовано версіоноване RESTful API на базі **Django REST Framework** (`ModelViewSet`, `ModelSerializer`, `DefaultRouter`, `PageNumberPagination` по 25 елементів):
+
+| Ендпоінт | Методи | Опис |
+|---|---|---|
+| `/api/v1/` | `GET` | DRF Browsable API Root зі списком усіх колекцій |
+| `/api/v1/overview/` | `GET` | Зведена інформація про компанію та лічильники всіх таблиць |
+| `/api/v1/departments/` | `GET, POST` | Колекція відділів (та `/api/v1/departments/<id>/`) |
+| `/api/v1/employees/` | `GET, POST` | Колекція співробітників (фільтр `?department=<slug>`) |
+| `/api/v1/news/` | `GET, POST` | Колекція новин (фільтр `?category=releases\|events\|press`) |
+| `/api/v1/offices/` | `GET, POST` | Колекція офісів компанії |
+| `/api/v1/vacancies/` | `GET, POST` | Колекція вакансій (фільтр `?is_open=true\|false`) |
+| `/api/v1/services/` | `GET, POST` | Посторінкова колекція послуг (`112` записів, `PAGE_SIZE = 25`) |
+
+#### DRF Browsable API Root (`/api/v1/`)
+![DRF API Root](./screenshots/12_drf_api_root.png)
+
+#### DRF Browsable API — Колекція послуг із пагінацією (`/api/v1/services/`)
+![DRF Service List Browsable API](./screenshots/13_drf_services_browsable.png)
+
+#### Чиста JSON-відповідь сервера (`/api/v1/employees/?format=json`)
+![DRF Employees JSON Response](./screenshots/14_drf_employees_json.png)

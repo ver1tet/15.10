@@ -1,12 +1,34 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
 from . import api_views, views
 
+api_v1_router = DefaultRouter()
+api_v1_router.register(r"departments", api_views.DepartmentViewSet, basename="api-department")
+api_v1_router.register(r"employees", api_views.EmployeeViewSet, basename="api-employee")
+api_v1_router.register(r"news", api_views.NewsArticleViewSet, basename="api-news")
+api_v1_router.register(r"offices", api_views.OfficeViewSet, basename="api-office")
+api_v1_router.register(r"vacancies", api_views.VacancyViewSet, basename="api-vacancy")
+api_v1_router.register(r"services", api_views.ServiceViewSet, basename="api-service")
+
 urlpatterns = [
-    # JSON API для React-клієнта
-    path("api/overview/", api_views.api_overview, name="api-overview"),
-    path("api/vacancies/", api_views.api_vacancies, name="api-vacancies"),
-    path("api/vacancies/<int:pk>/", api_views.api_vacancy_detail, name="api-vacancy-detail"),
+    # Версіоноване REST API (Django REST Framework, Browsable API)
+    path("api/v1/", include(api_v1_router.urls)),
+    path("api/v1/overview/", api_views.CompanyOverviewAPIView.as_view(), name="api-v1-overview"),
+    # Сумісні короткі аліаси для React-клієнта (hw6_react_client)
+    path("api/overview/", api_views.CompanyOverviewAPIView.as_view(), name="api-overview"),
+    path(
+        "api/vacancies/",
+        api_views.VacancyViewSet.as_view({"get": "list", "post": "create"}),
+        name="api-vacancies",
+    ),
+    path(
+        "api/vacancies/<int:pk>/",
+        api_views.VacancyViewSet.as_view(
+            {"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"}
+        ),
+        name="api-vacancy-detail",
+    ),
     # Авторизація та реєстрація (в пам'яті)
     path("login/", views.LoginView.as_view(), name="login"),
     path("register/", views.RegisterView.as_view(), name="register"),

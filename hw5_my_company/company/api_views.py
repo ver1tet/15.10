@@ -1,133 +1,115 @@
-import json
-
-from django.http import HttpRequest, JsonResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
+from rest_framework import status, viewsets
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .data import COMPANY_PROFILE
-from .models import Department, Employee, NewsArticle, Office, Vacancy
+from .models import Department, Employee, NewsArticle, Office, Service, Vacancy
+from .serializers import (
+    DepartmentSerializer,
+    EmployeeSerializer,
+    NewsArticleSerializer,
+    OfficeSerializer,
+    ServiceSerializer,
+    VacancySerializer,
+)
 
 
-def _serialize_vacancy(v: Vacancy) -> dict:
-    return {
-        "id": v.id,
-        "title": v.title,
-        "location": v.location,
-        "tech_stack": v.tech_stack,
-        "salary_usd": v.salary_usd,
-        "is_open": v.is_open,
-    }
+class DepartmentViewSet(viewsets.ModelViewSet):
+    """REST API колекція відділів компанії (/api/v1/departments/)."""
+
+    queryset = Department.objects.prefetch_related("employees").all().order_by("id")
+    serializer_class = DepartmentSerializer
 
 
-@require_http_methods(["GET"])
-def api_overview(request: HttpRequest) -> JsonResponse:
-    """Повертає зведені дані компанії та всі 5 таблиць БД у форматі JSON."""
-    departments = [
-        {
-            "id": d.id,
-            "name": d.name,
-            "slug": d.slug,
-            "head_name": d.head_name,
-            "team_size": d.team_size,
-            "focus": d.focus,
-        }
-        for d in Department.objects.all().order_by("id")
-    ]
-    employees = [
-        {
-            "id": e.id,
-            "full_name": e.full_name,
-            "role": e.role,
-            "department": e.department.name if e.department else None,
-            "experience_years": e.experience_years,
-            "bio": e.bio,
-        }
-        for e in Employee.objects.select_related("department").all().order_by("id")
-    ]
-    news = [
-        {
-            "id": n.id,
-            "title": n.title,
-            "category": n.get_category_display(),
-            "summary": n.summary,
-            "published_at": n.published_at.isoformat(),
-            "is_featured": n.is_featured,
-        }
-        for n in NewsArticle.objects.all().order_by("-published_at", "-id")
-    ]
-    offices = [
-        {
-            "id": o.id,
-            "city": o.city,
-            "address": o.address,
-            "phone": o.phone,
-            "email": o.email,
-            "working_hours": o.working_hours,
-        }
-        for o in Office.objects.all().order_by("id")
-    ]
-    vacancies = [_serialize_vacancy(v) for v in Vacancy.objects.all().order_by("id")]
+class EmployeeViewSet(viewsets.ModelViewSet):
+    """REST API колекція співробітників (/api/v1/employees/?department=<slug>)."""
 
-    return JsonResponse(
-        {
-            "company": COMPANY_PROFILE["name"],
-            "hq": COMPANY_PROFILE["hq"],
-            "counts": {
-                "departments": len(departments),
-                "employees": len(employees),
-                "news": len(news),
-                "offices": len(offices),
-                "vacancies": len(vacancies),
+    serializer_class = EmployeeSerializer
+
+    def get_queryset(self):
+        qs = Employee.objects.select_related("department").all().order_by("id")
+        dept_slug = self.request.query_params.get("department")
+        if dept_slug:
+            qs = qs.filter(department__slug=dept_slug)
+        return qs
+
+
+class NewsArticleViewSet(viewsets.ModelViewSet):
+    """REST API колекція новин (/api/v1/news/?category=releases|events|press)."""
+
+    serializer_class = NewsArticleSerializer
+
+    def get_queryset(self):
+        qs = NewsArticle.objects.all().order_by("-published_at", "-id")
+        category = self.request.query_params.get("category")
+        if category:
+            qs = qs.filter(category=category)
+        return qs
+
+
+class OfficeViewSet(viewsets.ModelViewSet):
+    """REST API колекція офісів компанії (/api/v1/offices/)."""
+
+    queryset = Office.objects.all().order_by("id")
+    serializer_class = OfficeSerializer
+
+
+class VacancyViewSet(viewsets.ModelViewSet):
+    """REST API колекція вакансій (/api/v1/vacancies/?is_open=true|false)."""
+
+    serializer_class = VacancySerializer
+
+    def get_queryset(self):
+        qs = Vacancy.objects.all().order_by("id")
+        is_open = self.request.query_params.get("is_open")
+        if is_open in ("true", "1"):
+            qs = qs.filter(is_open=True)
+        elif is_open in ("false", "0"):
+            qs = qs.filter(is_open=False)
+        return qs
+
+
+class ServiceViewSet(viewsets.ModelViewSet):
+    """REST API колекція послуг із пагінацією по 25 на сторінку (/api/v1/services/)."""
+
+    serializer_class = ServiceSerializer
+
+    def get_queryset(self):
+        qs = Service.objects.all().order_by("id")
+        category = self.request.query_params.get("category")
+        if category:
+            qs = qs.filter(category__icontains=category)
+        return qs
+
+
+class CompanyOverviewAPIView(APIView):
+    """Зведений JSON-ендпоінт компанії та всіх колекцій БД (/api/v1/overview/)."""
+
+    def get(self, request):
+        departments = Department.objects.prefetch_related("employees").all().order_by("id")
+        employees = Employee.objects.select_related("department").all().order_by("id")
+        news = NewsArticle.objects.all().order_by("-published_at", "-id")
+        offices = Office.objects.all().order_by("id")
+        vacancies = Vacancy.objects.all().order_by("id")
+        services_count = Service.objects.count()
+
+        return Response(
+            {
+                "company": COMPANY_PROFILE["name"],
+                "hq": COMPANY_PROFILE["hq"],
+                "counts": {
+                    "departments": departments.count(),
+                    "employees": employees.count(),
+                    "news": news.count(),
+                    "offices": offices.count(),
+                    "vacancies": vacancies.count(),
+                    "services": services_count,
+                },
+                "departments": DepartmentSerializer(departments, many=True).data,
+                "employees": EmployeeSerializer(employees, many=True).data,
+                "news": NewsArticleSerializer(news, many=True).data,
+                "offices": OfficeSerializer(offices, many=True).data,
+                "vacancies": VacancySerializer(vacancies, many=True).data,
             },
-            "departments": departments,
-            "employees": employees,
-            "news": news,
-            "offices": offices,
-            "vacancies": vacancies,
-        }
-    )
-
-
-@csrf_exempt
-@require_http_methods(["GET", "POST"])
-def api_vacancies(request: HttpRequest) -> JsonResponse:
-    """GET: список вакансій; POST: створення нової вакансії з React-клієнта."""
-    if request.method == "GET":
-        items = [_serialize_vacancy(v) for v in Vacancy.objects.all().order_by("id")]
-        return JsonResponse({"vacancies": items})
-
-    try:
-        payload = json.loads(request.body.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return JsonResponse({"error": "Некоректний JSON у тілі запиту."}, status=400)
-
-    title = str(payload.get("title", "")).strip()
-    location = str(payload.get("location", "")).strip()
-    tech_stack = str(payload.get("tech_stack", "")).strip()
-    salary_raw = payload.get("salary_usd")
-
-    if not (title and location and tech_stack):
-        return JsonResponse(
-            {"error": "Поля title, location та tech_stack є обов'язковими."},
-            status=400,
+            status=status.HTTP_200_OK,
         )
-
-    salary_usd = int(salary_raw) if salary_raw not in (None, "") else None
-    vacancy = Vacancy.objects.create(
-        title=title,
-        location=location,
-        tech_stack=tech_stack,
-        salary_usd=salary_usd,
-        is_open=bool(payload.get("is_open", True)),
-    )
-    return JsonResponse(_serialize_vacancy(vacancy), status=201)
-
-
-@csrf_exempt
-@require_http_methods(["DELETE"])
-def api_vacancy_detail(request: HttpRequest, pk: int) -> JsonResponse:
-    """DELETE: видалення вакансії за ID."""
-    deleted, _ = Vacancy.objects.filter(id=pk).delete()
-    if not deleted:
-        return JsonResponse({"error": "Вакансію не знайдено."}, status=404)
-    return JsonResponse({"deleted": pk})
