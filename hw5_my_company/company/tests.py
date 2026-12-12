@@ -157,3 +157,20 @@ class CustomAdminPanelTests(TestCase):
 
         self.client.post("/admin-panel/", {"action": "delete_employee", "employee_id": emp.id})
         self.assertFalse(EmployeeModel.objects.filter(id=emp.id).exists())
+
+    def test_json_api_and_cors_headers(self) -> None:
+        overview = self.client.get("/api/overview/")
+        self.assertEqual(overview.status_code, 200)
+        self.assertEqual(overview["Access-Control-Allow-Origin"], "*")
+        self.assertIn("counts", overview.json())
+
+        created = self.client.post(
+            "/api/vacancies/",
+            data='{"title": "React Frontend Dev", "location": "Remote", "tech_stack": "React, Vite", "salary_usd": 2200}',
+            content_type="application/json",
+        )
+        self.assertEqual(created.status_code, 201)
+        vac_id = created.json()["id"]
+
+        deleted = self.client.delete(f"/api/vacancies/{vac_id}/")
+        self.assertEqual(deleted.status_code, 200)
