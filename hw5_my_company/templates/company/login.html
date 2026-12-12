@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Вхід — {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm p-4 p-md-5" style="border-radius: 1rem;">
+            <h1 class="h3 fw-bold mb-2 text-center">Вхід у систему</h1>
+            <p class="text-muted text-center small mb-4">
+                Увійдіть, щоб отримати доступ до головної сторінки {{ company_name }}.
+            </p>
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Логін</label>
+                    <input
+                        type="text"
+                        name="username"
+                        class="form-control"
+                        placeholder="Введіть логін"
+                        value="{{ entered_username|default:'' }}"
+                        required
+                        autofocus
+                    >
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Пароль</label>
+                    <input
+                        type="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Введіть пароль"
+                        required
+                    >
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg mb-3">Увійти</button>
+            </form>
+            <div class="text-center small text-muted mb-3">
+                Немає облікового запису?
+                <a href="{% url 'register' %}" class="fw-semibold text-decoration-none">Зареєструватися</a>
+            </div>
+            <div class="alert alert-light border small mb-0 text-center">
+                Демо-акаунт у пам'яті: <code>demo</code> / <code>demo1234</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

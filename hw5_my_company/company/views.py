@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils.text import slugify
 from django.views.generic import TemplateView
 
-from . import data
+from . import auth_store, data
 from .models import Department, Employee, NewsArticle, Office, Vacancy
 
 
@@ -23,7 +23,78 @@ class BaseCompanyView(TemplateView):
         context["company_profile"] = data.COMPANY_PROFILE
         context["active_page"] = self.active_page
         context["active_subpage"] = self.active_subpage
+        context["current_user"] = self.request.session.get("auth_user")
         return context
+
+
+# --- Авторизація та реєстрація (зберігання в пам'яті) ---
+
+
+class LoginView(BaseCompanyView):
+    template_name = "company/login.html"
+    active_page = "login"
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        if request.session.get("auth_user"):
+            return redirect("home")
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        user = auth_store.authenticate_user(username, password)
+        if user is None:
+            messages.error(request, "Невірний логін або пароль.")
+            return self.render_to_response(self.get_context_data(entered_username=username))
+
+        request.session["auth_user"] = user.username
+        messages.success(request, f"Ласкаво просимо, {user.username}!")
+        return redirect("home")
+
+
+class RegisterView(BaseCompanyView):
+    template_name = "company/register.html"
+    active_page = "register"
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        if request.session.get("auth_user"):
+            return redirect("home")
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        password = request.POST.get("password", "")
+        password_confirm = request.POST.get("password_confirm", "")
+
+        if password != password_confirm:
+            messages.error(request, "Пароль і підтвердження пароля не збігаються.")
+            return self.render_to_response(
+                self.get_context_data(entered_username=username, entered_email=email)
+            )
+
+        ok, msg = auth_store.register_user(username, email, password)
+        if not ok:
+            messages.error(request, msg)
+            return self.render_to_response(
+                self.get_context_data(entered_username=username, entered_email=email)
+            )
+
+        request.session["auth_user"] = username
+        messages.success(request, f"Обліковий запис «{username}» створено. Ви увійшли на сайт!")
+        return redirect("home")
+
+
+class LogoutView(BaseCompanyView):
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        request.session.pop("auth_user", None)
+        messages.success(request, "Ви успішно вийшли з облікового запису.")
+        return redirect("login")
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        request.session.pop("auth_user", None)
+        messages.success(request, "Ви успішно вийшли з облікового запису.")
+        return redirect("login")
 
 
 # --- 1. Головна та підрозділи ---
@@ -33,6 +104,12 @@ class HomeView(BaseCompanyView):
     template_name = "home.html"
     active_page = "home"
     active_subpage = "overview"
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        if not request.session.get("auth_user"):
+            messages.error(request, "Для доступу до головної сторінки необхідно увійти в систему.")
+            return redirect("login")
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)

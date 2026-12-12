@@ -7,6 +7,10 @@ urlpatterns = [
     path("api/overview/", api_views.api_overview, name="api-overview"),
     path("api/vacancies/", api_views.api_vacancies, name="api-vacancies"),
     path("api/vacancies/<int:pk>/", api_views.api_vacancy_detail, name="api-vacancy-detail"),
+    # Авторизація та реєстрація (в пам'яті)
+    path("login/", views.LoginView.as_view(), name="login"),
+    path("register/", views.RegisterView.as_view(), name="register"),
+    path("logout/", views.LogoutView.as_view(), name="logout"),
     # 1. Головна та підрозділи
     path("", views.HomeView.as_view(), name="home"),
     path("highlights/", views.HomeHighlightsView.as_view(), name="home-highlights"),

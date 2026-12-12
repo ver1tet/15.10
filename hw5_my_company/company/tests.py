@@ -11,8 +11,8 @@ from company.templatetags.company_filters import (
 
 class CompanyRoutesAndSubsectionsTests(SimpleTestCase):
     def test_main_sections(self) -> None:
+        self.assertRedirects(self.client.get("/"), "/login/", status_code=302)
         cases = [
-            ("/", "home.html"),
             ("/news/", "news.html"),
             ("/management/", "management.html"),
             ("/about/", "about.html"),
@@ -174,3 +174,53 @@ class CustomAdminPanelTests(TestCase):
 
         deleted = self.client.delete(f"/api/vacancies/{vac_id}/")
         self.assertEqual(deleted.status_code, 200)
+
+
+class AuthFlowTests(TestCase):
+    def test_unauthenticated_home_redirects_to_login(self) -> None:
+        response = self.client.get("/")
+        self.assertRedirects(response, "/login/", status_code=302)
+
+    def test_register_immediate_login_logout_and_relogin(self) -> None:
+        # 1. Невідповідність паролів
+        bad = self.client.post(
+            "/register/",
+            {
+                "username": "testuser99",
+                "email": "test99@example.com",
+                "password": "secret123",
+                "password_confirm": "different",
+            },
+        )
+        self.assertEqual(bad.status_code, 200)
+        self.assertContains(bad, "не збігаються")
+
+        # 2. Успішна реєстрація -> миттєвий вхід на головну
+        reg = self.client.post(
+            "/register/",
+            {
+                "username": "testuser99",
+                "email": "test99@example.com",
+                "password": "secret123",
+                "password_confirm": "secret123",
+            },
+            follow=True,
+        )
+        self.assertRedirects(reg, "/")
+        self.assertTemplateUsed(reg, "home.html")
+        self.assertContains(reg, "Добрий день, testuser99!")
+        self.assertContains(reg, "Вийти з облікового запису")
+
+        # 3. Вихід -> захист головної знову працює
+        out = self.client.post("/logout/", follow=True)
+        self.assertRedirects(out, "/login/")
+        self.assertRedirects(self.client.get("/"), "/login/")
+
+        # 4. Повторний вхід із зареєстрованими даними
+        login = self.client.post(
+            "/login/",
+            {"username": "testuser99", "password": "secret123"},
+            follow=True,
+        )
+        self.assertRedirects(login, "/")
+        self.assertContains(login, "Добрий день, testuser99!")

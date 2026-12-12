@@ -75,6 +75,20 @@
                     <li class="nav-item ms-lg-2">
                         <a class="btn btn-sm btn-outline-info mt-1" href="{% url 'custom-admin' %}">Адмінка</a>
                     </li>
+                    {% if current_user %}
+                    <li class="nav-item d-flex align-items-center ms-lg-3 gap-2">
+                        <span class="navbar-text text-warning fw-semibold small mb-0">Добрий день, {{ current_user }}!</span>
+                        <form method="POST" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-light">Вийти</button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="nav-item d-flex align-items-center ms-lg-2 gap-2 mt-1 mt-lg-0">
+                        <a class="btn btn-sm btn-outline-light" href="{% url 'login' %}">Увійти</a>
+                        <a class="btn btn-sm btn-primary" href="{% url 'register' %}">Реєстрація</a>
+                    </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -97,6 +111,14 @@
     {% endblock %}
 
     <main class="container py-5">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if 'error' in message.tags %}danger{% else %}success{% endif %} alert-dismissible fade show shadow-sm">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
         {% block page_intro %}
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 text-muted small mb-3 pb-2 border-bottom">
             <span>
