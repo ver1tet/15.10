@@ -37,6 +37,9 @@
                             <li><a class="dropdown-item" href="{% url 'projects-ai' %}">AI &amp; Analytics</a></li>
                         </ul>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'services' %}active fw-semibold{% endif %}" href="{% url 'services' %}">Послуги</a>
+                    </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {% if active_page == 'news' %}active fw-semibold{% endif %}" href="{% url 'news' %}" role="button" data-bs-toggle="dropdown">Новини</a>
                         <ul class="dropdown-menu">

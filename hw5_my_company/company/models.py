@@ -106,3 +106,22 @@ class Vacancy(models.Model):
 
     def __str__(self) -> str:
         return f"{self.title} ({self.location})"
+
+
+class Service(models.Model):
+    """Послуга або ІТ-продукт компанії для каталогу з пагінацією."""
+
+    title = models.CharField("Назва послуги", max_length=180)
+    sku = models.CharField("Артикул", max_length=32, unique=True)
+    category = models.CharField("Категорія", max_length=60)
+    price_usd = models.PositiveIntegerField("Вартість (USD)")
+    delivery_days = models.PositiveSmallIntegerField("Термін (днів)", default=14)
+    description = models.TextField("Опис послуги")
+
+    class Meta:
+        verbose_name = "Послуга"
+        verbose_name_plural = "Послуги"
+        ordering = ["id"]
+
+    def __str__(self) -> str:
+        return f"[{self.sku}] {self.title}"

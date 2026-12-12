@@ -1,7 +1,7 @@
 from django.test import SimpleTestCase, TestCase
 
 from company.data import Employee, NewsArticle
-from company.models import Department, Employee as EmployeeModel, Vacancy
+from company.models import Department, Employee as EmployeeModel, Service, Vacancy
 from company.templatetags.company_filters import (
     format_budget,
     format_experience,
@@ -224,3 +224,36 @@ class AuthFlowTests(TestCase):
         )
         self.assertRedirects(login, "/")
         self.assertContains(login, "Добрий день, testuser99!")
+
+
+class ServicePaginationTests(TestCase):
+    def test_112_services_paginate_into_25_25_25_25_12(self) -> None:
+        Service.objects.bulk_create(
+            [
+                Service(
+                    title=f"Послуга #{i}",
+                    sku=f"TST-{i:03d}",
+                    category="Cloud",
+                    price_usd=1000 + i,
+                    delivery_days=10,
+                    description="Тестовий опис послуги.",
+                )
+                for i in range(1, 113)
+            ]
+        )
+
+        page1 = self.client.get("/services/?page=1")
+        self.assertEqual(page1.status_code, 200)
+        self.assertEqual(page1.context["paginator"].num_pages, 5)
+        self.assertEqual(len(page1.context["services"]), 25)
+        self.assertContains(page1, "1–25")
+
+        for p in (2, 3, 4):
+            resp = self.client.get(f"/services/?page={p}")
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(len(resp.context["services"]), 25)
+
+        page5 = self.client.get("/services/?page=5")
+        self.assertEqual(page5.status_code, 200)
+        self.assertEqual(len(page5.context["services"]), 12)
+        self.assertContains(page5, "101–112")

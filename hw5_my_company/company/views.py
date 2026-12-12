@@ -5,10 +5,10 @@ from django.contrib import messages
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.text import slugify
-from django.views.generic import TemplateView
+from django.views.generic import ListView, TemplateView
 
 from . import auth_store, data
-from .models import Department, Employee, NewsArticle, Office, Vacancy
+from .models import Department, Employee, NewsArticle, Office, Service, Vacancy
 
 
 class BaseCompanyView(TemplateView):
@@ -325,6 +325,24 @@ class CustomNotFoundView(BaseCompanyView):
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         context = self.get_context_data(requested_path=request.path, **kwargs)
         return self.render_to_response(context, status=404)
+
+
+class ServiceListView(ListView):
+    """Посторінкове виведення каталогу послуг (25 елементів на сторінку)."""
+
+    model = Service
+    template_name = "company/services.html"
+    context_object_name = "services"
+    paginate_by = 25
+    ordering = ["id"]
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["company_name"] = data.COMPANY_NAME
+        context["company_profile"] = data.COMPANY_PROFILE
+        context["active_page"] = "services"
+        context["current_user"] = self.request.session.get("auth_user")
+        return context
 
 
 class CustomAdminPanelView(BaseCompanyView):
