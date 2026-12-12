@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: novasphere-my-company
+    runtime: python
+    plan: free
+    rootDir: hw5_my_company
+    buildCommand: "bash build.sh"
+    startCommand: "gunicorn company_site.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.2"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
